@@ -304,3 +304,34 @@ td.nom-eq img {
     font-size: 12px;
   }
 }
+.barra-fechas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #11151c;
+  border: 1px solid #1e242d;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  gap: 10px;
+}
+
+.barra-fechas select {
+  flex: 1;
+  max-width: 260px;
+  background: #090b0e;
+  color: #f8fafc;
+  border: 1px solid #2d3748;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-weight: 700;
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.barra-fechas select:focus {
+  outline: none;
+  border-color: #10b981;
+}
+
