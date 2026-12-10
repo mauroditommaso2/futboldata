@@ -152,7 +152,7 @@ def main():
 
     # Buscar tabla del Apertura probando los seasontypes de primer semestre
     pos_apertura_guardada = False
-    for st in:
+        for st in range(1, 5):
         try:
             pos_ap = obtener_json(f"{URL_STANDINGS}?season=2026&seasontype={st}")
             if pos_ap.get("children"):
