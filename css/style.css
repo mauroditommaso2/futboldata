@@ -335,3 +335,109 @@ td.nom-eq img {
   border-color: #10b981;
 }
 
+/* CUADRO TIPO LLAVE (PLAYOFFS) */
+.bracket-wrapper {
+  background: #11151c;
+  border: 1px solid #1e242d;
+  border-radius: 0 0 6px 6px;
+  padding: 16px;
+  overflow-x: auto;
+}
+
+.bracket-grid {
+  display: flex;
+  gap: 24px;
+  min-width: 780px;
+  align-items: stretch;
+}
+
+.bracket-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 12px;
+}
+
+.bracket-col-titulo {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #10b981;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  background: #0d1015;
+  padding: 6px;
+  border-radius: 4px;
+  border: 1px solid #1e242d;
+  margin-bottom: 4px;
+}
+
+.llave-card {
+  background: #090b0e;
+  border: 1px solid #242c38;
+  border-radius: 5px;
+  overflow: hidden;
+  position: relative;
+}
+
+.llave-card.final-card {
+  border-color: #10b981;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.12);
+}
+
+.llave-fecha {
+  background: #141922;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-bottom: 1px solid #1a2029;
+  display: flex;
+  justify-content: space-between;
+}
+
+.llave-equipo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: #94a3b8;
+  border-bottom: 1px solid #151a22;
+}
+
+.llave-equipo:last-child {
+  border-bottom: none;
+}
+
+.llave-equipo.ganador {
+  color: #ffffff;
+  font-weight: 700;
+  background: #111b18;
+}
+
+.llave-eq-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.llave-eq-info img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.llave-goles {
+  font-weight: 800;
+  padding-left: 6px;
+  color: #e2e8f0;
+}
+
+.llave-equipo.ganador .llave-goles {
+  color: #10b981;
+}
