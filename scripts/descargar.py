@@ -1,177 +1,63 @@
-import json
-import os
-import calendar
-import urllib.request
-from datetime import datetime, timezone, timedelta
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FútbolData - Fútbol Argentino 2026</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">⚽ FÚTBOLDATA</div>
+    <div class="acciones">
+      <span id="ultima-act" class="hora-act">Cargando...</span>
+      <button id="btn-actualizar" onclick="forzarActualizacion()">🔄 Actualizar</button>
+    </div>
+  </header>
 
-LIGA = "arg.1"
-HOST = "site.api." + "espn.com"
-URL_SCOREBOARD = f"https://{HOST}/apis/site/v2/sports/soccer/{LIGA}/scoreboard"
-URL_STANDINGS = f"https://{HOST}/apis/v2/sports/soccer/{LIGA}/standings"
-URL_SUMMARY = f"https://{HOST}/apis/site/v2/sports/soccer/{LIGA}/summary?event="
+  <div class="layout">
+    <!-- MENÚ LATERAL IZQUIERDO -->
+    <aside class="sidebar">
+      <div class="menu-grupo">
+        <div class="menu-titulo">🇦🇷 FÚTBOL ARGENTINO</div>
+        <div class="menu-subtitulo">Primera División</div>
+        <button class="menu-item sub-item active" onclick="seleccionarFase('clausura', this)">
+          • Torneo Clausura 2026
+        </button>
+        <button class="menu-item sub-item" onclick="seleccionarFase('apertura', this)">
+          • Torneo Apertura 2026
+        </button>
+      </div>
+    </aside>
 
-os.makedirs("data/live", exist_ok=True)
-os.makedirs("data/backup", exist_ok=True)
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="contenido">
+      <div class="cabecera-torneo">
+        <h2 id="titulo-torneo-activo">Primera División - Torneo Clausura 2026</h2>
+        <div class="sub-tabs">
+          <button class="sub-tab active" onclick="cambiarVista('partidos', this)">Partidos</button>
+          <button class="sub-tab" onclick="cambiarVista('posiciones', this)">Posiciones</button>
+        </div>
+      </div>
 
-def obtener_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+      <!-- VISTA PARTIDOS CON SELECTOR DE FECHA -->
+      <section id="vista-partidos" class="vista active">
+        <div class="barra-fechas">
+          <button onclick="cambiarFechaRelativa(-1)">◀ Anterior</button>
+          <select id="selector-fecha" onchange="seleccionarFechaManual(this.value)"></select>
+          <button onclick="cambiarFechaRelativa(1)">Siguiente ▶</button>
+        </div>
+        <div id="titulo-lista-partidos" class="titulo-seccion">PARTIDOS - CLAUSURA 2026</div>
+        <div id="lista-partidos" class="lista-partidos">Cargando partidos...</div>
+      </section>
 
-def cargar_backup(ruta):
-    if os.path.exists(ruta):
-        with open(ruta, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {"partidos": {}}
+      <!-- VISTA POSICIONES -->
+      <section id="vista-posiciones" class="vista">
+        <div id="contenedor-tablas">Cargando posiciones...</div>
+      </section>
+    </main>
+  </div>
 
-def guardar_json(ruta, datos):
-    with open(ruta, "w", encoding="utf-8") as f:
-        json.dump(datos, f, ensure_ascii=False, indent=2)
-
-def extraer_estadisticas_jugadores(summary_data):
-    jugadores_stats = []
-    boxscore = summary_data.get("boxscore", {})
-    for equipo_bloque in boxscore.get("players", []):
-        equipo_nombre = equipo_bloque.get("team", {}).get("displayName", "")
-        estadisticas_grupo = equipo_bloque.get("statistics", [])
-        if not estadisticas_grupo:
-            continue
-        labels = estadisticas_grupo[0].get("names", [])
-        for atleta in estadisticas_grupo[0].get("athletes", []):
-            info = atleta.get("athlete", {})
-            valores = atleta.get("stats", [])
-            metricas = dict(zip(labels, valores))
-            jugadores_stats.append({
-                "equipo": equipo_nombre,
-                "jugador": info.get("displayName", ""),
-                "titular": atleta.get("starter", False),
-                "posicion": atleta.get("position", {}).get("abbreviation", ""),
-                "goles": metricas.get("totalGoals", "0"),
-                "asistencias": metricas.get("goalAssists", "0"),
-                "tiros_totales": metricas.get("totalShots", "0"),
-                "tiros_al_arco": metricas.get("shotsOnTarget", "0"),
-                "pases": metricas.get("totalPasses", "0"),
-                "pases_precisos": metricas.get("accuratePasses", "0"),
-                "faltas_cometidas": metricas.get("foulsCommitted", "0"),
-                "faltas_recibidas": metricas.get("foulsSuffered", "0"),
-                "amarillas": metricas.get("yellowCards", "0"),
-                "rojas": metricas.get("redCards", "0"),
-                "atajadas": metricas.get("saves", "0"),
-                "raw_stats": metricas
-            })
-    return jugadores_stats
-
-def procesar_eventos(eventos, backup, partidos_lista=None):
-    nuevos = 0
-    for ev in eventos:
-        event_id = ev.get("id")
-        comp = ev.get("competitions", [{}])[0]
-        estado_tipo = ev.get("status", {}).get("type", {}).get("name", "")
-        estado_texto = ev.get("status", {}).get("type", {}).get("shortDetail", "")
-        fecha = ev.get("date", "")
-        estadio = comp.get("venue", {}).get("fullName", "")
-        
-        season_type = ev.get("season", {}).get("type", 0)
-        season_name = ev.get("season", {}).get("slug", "")
-        semana = ev.get("week", {}).get("number", 0)
-        mes = int(fecha[5:7]) if len(fecha) >= 7 else 1
-        fase = "apertura" if mes <= 6 else "clausura"
-
-        competitors = comp.get("competitors", [])
-        local = next((c for c in competitors if c.get("homeAway") == "home"), {})
-        visitante = next((c for c in competitors if c.get("homeAway") == "away"), {})
-
-        partido_resumen = {
-            "id": event_id,
-            "fecha": fecha,
-            "fase": fase,
-            "jornada": semana,
-            "season_type": season_type,
-            "torneo": season_name,
-            "estadio": estadio,
-            "estado": estado_tipo,
-            "detalle_estado": estado_texto,
-            "local": {
-                "nombre": local.get("team", {}).get("displayName", ""),
-                "abreviatura": local.get("team", {}).get("abbreviation", ""),
-                "escudo": local.get("team", {}).get("logo", ""),
-                "goles": local.get("score", "0")
-            },
-            "visitante": {
-                "nombre": visitante.get("team", {}).get("displayName", ""),
-                "abreviatura": visitante.get("team", {}).get("abbreviation", ""),
-                "escudo": visitante.get("team", {}).get("logo", ""),
-                "goles": visitante.get("score", "0")
-            }
-        }
-        if partidos_lista is not None:
-            partidos_lista.append(partido_resumen)
-
-        ya_estaba_completo = event_id in backup["partidos"] and "jugadores" in backup["partidos"][event_id]
-        if estado_tipo == "STATUS_FULL_TIME" and not ya_estaba_completo:
-            try:
-                summary = obtener_json(f"{URL_SUMMARY}{event_id}")
-                partido_resumen["jugadores"] = extraer_estadisticas_jugadores(summary)
-                backup["partidos"][event_id] = partido_resumen
-                nuevos += 1
-            except Exception as e:
-                print(f"Error en partido {event_id}: {e}")
-                backup["partidos"][event_id] = partido_resumen
-        else:
-            if event_id in backup["partidos"] and "jugadores" in backup["partidos"][event_id]:
-                partido_resumen["jugadores"] = backup["partidos"][event_id]["jugadores"]
-            backup["partidos"][event_id] = partido_resumen
-
-    return nuevos
-
-def main():
-    ahora_arg = datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%d %H:%M:%S")
-    ruta_backup = "data/backup/partidos_2026.json"
-    backup = cargar_backup(ruta_backup)
-    nuevos_guardados = 0
-
-    scoreboard_hoy = obtener_json(URL_SCOREBOARD)
-    partidos_live = []
-    nuevos_guardados += procesar_eventos(scoreboard_hoy.get("events", []), backup, partidos_live)
-
-    for mes in range(1, 13):
-        ultimo_dia = calendar.monthrange(2026, mes)[1]
-        rango = f"2026{mes:02d}01-2026{mes:02d}{ultimo_dia:02d}"
-        try:
-            sb_mes = obtener_json(f"{URL_SCOREBOARD}?dates={rango}&limit=200")
-            eventos_mes = sb_mes.get("events", [])
-            nuevos_guardados += procesar_eventos(eventos_mes, backup)
-        except Exception as e:
-            print(f"Aviso mes {mes:02d}: {e}")
-
-    try:
-        pos_actual = obtener_json(URL_STANDINGS)
-        guardar_json("data/live/posiciones_clausura.json", {"actualizado": ahora_arg, "datos": pos_actual})
-    except Exception as e:
-        print(f"Aviso posiciones clausura: {e}")
-
-    pos_apertura_guardada = False
-    for st in range(1, 5):
-        try:
-            pos_ap = obtener_json(f"{URL_STANDINGS}?season=2026&seasontype={st}")
-            if pos_ap.get("children"):
-                guardar_json("data/live/posiciones_apertura.json", {"actualizado": ahora_arg, "datos": pos_ap})
-                pos_apertura_guardada = True
-                break
-        except Exception:
-            continue
-
-    if not pos_apertura_guardada:
-        guardar_json("data/live/posiciones_apertura.json", {"actualizado": ahora_arg, "datos": {"children": []}})
-
-    guardar_json("data/live/hoy.json", {
-        "actualizado": ahora_arg,
-        "partidos": partidos_live
-    })
-    
-    backup["ultima_actualizacion"] = ahora_arg
-    guardar_json(ruta_backup, backup)
-    print(f"Finalizado. Nuevos con stats: {nuevos_guardados}. Total partidos 2026: {len(backup['partidos'])}")
-
-if __name__ == "__main__":
-    main()
+  <script src="js/app.js"></script>
+</body>
+</html>
