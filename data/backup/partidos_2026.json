@@ -4,7 +4,7 @@
       "id": "401938808",
       "fecha": "2026-12-12T22:00Z",
       "fase": "clausura",
-      "jornada": 0,
+      "ronda": "",
       "season_type": 13896,
       "torneo": "clausura---final",
       "estadio": "Estadio Único Diego Armando Maradona",
@@ -24,5 +24,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-10 15:50:01"
+  "ultima_actualizacion": "2026-12-10 16:17:55"
 }
