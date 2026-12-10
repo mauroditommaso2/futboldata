@@ -1,5 +1,6 @@
 import json
 import os
+import calendar
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
@@ -70,7 +71,6 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
         fecha = ev.get("date", "")
         estadio = comp.get("venue", {}).get("fullName", "")
         
-        # Identificar si pertenece al Apertura (primer semestre) o Clausura (segundo semestre)
         season_type = ev.get("season", {}).get("type", 0)
         season_name = ev.get("season", {}).get("slug", "")
         mes = int(fecha[5:7]) if len(fecha) >= 7 else 1
@@ -105,10 +105,8 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
         if partidos_lista is not None:
             partidos_lista.append(partido_resumen)
 
-        # Guardar en el maestro tanto terminados como programados para tener todo el fixture 2026
         ya_estaba_completo = event_id in backup["partidos"] and "jugadores" in backup["partidos"][event_id]
         if estado_tipo == "STATUS_FULL_TIME" and not ya_estaba_completo:
-            print(f"Descargando stats del partido {event_id} ({fase})...")
             try:
                 summary = obtener_json(f"{URL_SUMMARY}{event_id}")
                 partido_resumen["jugadores"] = extraer_estadisticas_jugadores(summary)
@@ -128,39 +126,53 @@ def main():
     backup = cargar_backup(ruta_backup)
     nuevos_guardados = 0
 
-    # 1. Partidos de hoy / fecha actual
+    # 1. Partidos actuales
     scoreboard_hoy = obtener_json(URL_SCOREBOARD)
     partidos_live = []
     nuevos_guardados += procesar_eventos(scoreboard_hoy.get("events", []), backup, partidos_live)
 
-    # 2. Descargar Apertura (Ene-Jun 2026) y Clausura (Jul-Dic 2026) por separado para no perder ninguno
-    for rango in ["20260101-20260630", "20260701-20261231"]:
+    # 2. Recorrer los 12 meses de 2026 uno por uno para no perder ningún partido
+    for mes in range(1, 13):
+        ultimo_dia = calendar.monthrange(2026, mes)[1]
+        rango = f"2026{mes:02d}01-2026{mes:02d}{ultimo_dia:02d}"
         try:
-            sb_rango = obtener_json(f"{URL_SCOREBOARD}?dates={rango}&limit=1000")
-            nuevos_guardados += procesar_eventos(sb_rango.get("events", []), backup)
+            sb_mes = obtener_json(f"{URL_SCOREBOARD}?dates={rango}&limit=200")
+            eventos_mes = sb_mes.get("events", [])
+            print(f"Mes {mes:02d}: {len(eventos_mes)} partidos encontrados")
+            nuevos_guardados += procesar_eventos(eventos_mes, backup)
         except Exception as e:
-            print(f"Aviso rango {rango}: {e}")
+            print(f"Aviso mes {mes:02d}: {e}")
 
-    # 3. Tablas de posiciones
+    # 3. Descargar posiciones separadas (Apertura y Clausura)
     try:
-        standings = obtener_json(URL_STANDINGS)
+        pos_actual = obtener_json(URL_STANDINGS)
+        guardar_json("data/live/posiciones_clausura.json", {"actualizado": ahora_arg, "datos": pos_actual})
     except Exception as e:
-        print(f"Aviso posiciones: {e}")
-        standings = {}
+        print(f"Aviso posiciones clausura: {e}")
+
+    # Buscar tabla del Apertura probando los seasontypes de primer semestre
+    pos_apertura_guardada = False
+    for st in:
+        try:
+            pos_ap = obtener_json(f"{URL_STANDINGS}?season=2026&seasontype={st}")
+            if pos_ap.get("children"):
+                guardar_json("data/live/posiciones_apertura.json", {"actualizado": ahora_arg, "datos": pos_ap})
+                pos_apertura_guardada = True
+                break
+        except Exception:
+            continue
+
+    if not pos_apertura_guardada:
+        guardar_json("data/live/posiciones_apertura.json", {"actualizado": ahora_arg, "datos": {"children": []}})
 
     guardar_json("data/live/hoy.json", {
         "actualizado": ahora_arg,
         "partidos": partidos_live
     })
-    if standings:
-        guardar_json("data/live/posiciones.json", {
-            "actualizado": ahora_arg,
-            "datos": standings
-        })
     
     backup["ultima_actualizacion"] = ahora_arg
     guardar_json(ruta_backup, backup)
-    print(f"Finalizado. Nuevos con stats: {nuevos_guardados}. Total en archivo: {len(backup['partidos'])}")
+    print(f"Finalizado. Nuevos con stats: {nuevos_guardados}. Total partidos 2026: {len(backup['partidos'])}")
 
 if __name__ == "__main__":
     main()
