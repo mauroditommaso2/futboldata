@@ -51,13 +51,13 @@ async function cargarTodo() {
 }
 
 function obtenerEtiquetaFecha(p) {
-  if (p.jornada && Number(p.jornada) > 0) {
-    return `Fecha ${p.jornada}`;
+  if (p.ronda && p.ronda.trim() !== "") {
+    return p.ronda;
   }
   if (p.fecha) {
     const d = new Date(p.fecha);
     const dia = d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" });
-    return `Jornada (${dia})`;
+    return `Fecha (${dia})`;
   }
   return "Sin fecha";
 }
@@ -76,7 +76,6 @@ function seleccionarFase(fase, btn) {
 function actualizarVistaPorFase() {
   const partidosFase = todosLosPartidosCache.filter(p => p.fase === faseActual);
 
-  // Armar lista única de fechas respetando el orden cronológico
   const setFechas = new Set();
   partidosFase.forEach(p => setFechas.add(obtenerEtiquetaFecha(p)));
   fechasDisponibles = Array.from(setFechas);
@@ -87,7 +86,6 @@ function actualizarVistaPorFase() {
     fechaSeleccionada = "";
   } else {
     select.innerHTML = fechasDisponibles.map(f => `<option value="${f}">${f}</option>`).join("");
-    // Seleccionar la última fecha disponible por defecto
     fechaSeleccionada = fechasDisponibles[fechasDisponibles.length - 1];
     select.value = fechaSeleccionada;
   }
@@ -223,6 +221,7 @@ function forzarActualizacion() {
 }
 
 cargarTodo();
+
 
 
 
