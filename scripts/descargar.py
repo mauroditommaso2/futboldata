@@ -1,7 +1,6 @@
 import json
 import os
 import time
-import calendar
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
@@ -140,7 +139,7 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
                 partido_resumen["jugadores"] = extraer_estadisticas_jugadores(summary)
                 backup["partidos"][event_id] = partido_resumen
                 nuevos += 1
-                time.sleep(0.2)
+                time.sleep(0.15)
             except Exception as e:
                 print(f"Error en partido {event_id}: {e}")
                 backup["partidos"][event_id] = partido_resumen
@@ -150,6 +149,19 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
             backup["partidos"][event_id] = partido_resumen
 
     return nuevos
+
+def extraer_dias_calendario(scoreboard_data):
+    dias = set()
+    for liga in scoreboard_data.get("leagues", []):
+        for item in liga.get("calendar", []):
+            if isinstance(item, str) and len(item) >= 10:
+                dias.add(item[:10].replace("-", ""))
+            elif isinstance(item, dict):
+                for entrada in item.get("entries", []):
+                    val = entrada.get("value", "") or entrada.get("startDate", "")
+                    if len(val) >= 10:
+                        dias.add(val[:10].replace("-", ""))
+    return sorted(list(dias))
 
 def main():
     ahora_arg = datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%d %H:%M:%S")
@@ -161,22 +173,23 @@ def main():
     partidos_live = []
     nuevos_guardados += procesar_eventos(scoreboard_hoy.get("events", []), backup, partidos_live)
 
-    # Recorrer quincena por quincena todo 2026
-    for mes in range(1, 13):
-        ultimo_dia = calendar.monthrange(2026, mes)[1]
-        tramos = [
-            f"2026{mes:02d}01-2026{mes:02d}15",
-            f"2026{mes:02d}16-2026{mes:02d}{ultimo_dia:02d}"
-        ]
-        for rango in tramos:
-            try:
-                sb_tramo = obtener_json(f"{URL_SCOREBOARD}?dates={rango}&limit=200")
-                eventos = sb_tramo.get("events", [])
-                print(f"Tramo {rango}: {len(eventos)} partidos")
-                nuevos_guardados += procesar_eventos(eventos, backup)
-                time.sleep(0.3)
-            except Exception as e:
-                print(f"Aviso tramo {rango}: {e}")
+    # Extraer todas las fechas reales de partido del calendario de ESPN
+    dias_2026 = extraer_dias_calendario(scoreboard_hoy)
+    print(f"Días encontrados en el calendario oficial de ESPN: {len(dias_2026)}")
+
+    # Si ya tenemos la mayoría de los días cargados, solo revisamos los últimos 10 días para que sea rápido
+    dias_a_consultar = dias_2026 if len(backup["partidos"]) < 50 else dias_2026[-10:]
+
+    for dia in dias_a_consultar:
+        if not dia.startswith("2026"):
+            continue
+        try:
+            sb_dia = obtener_json(f"{URL_SCOREBOARD}?dates={dia}")
+            eventos = sb_dia.get("events", [])
+            nuevos_guardados += procesar_eventos(eventos, backup)
+            time.sleep(0.15)
+        except Exception as e:
+            print(f"Aviso día {dia}: {e}")
 
     try:
         pos_actual = obtener_json(URL_STANDINGS)
@@ -209,3 +222,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
