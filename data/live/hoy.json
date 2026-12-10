@@ -1,10 +1,11 @@
 {
-  "actualizado": "2026-12-10 15:25:46",
+  "actualizado": "2026-12-10 15:48:20",
   "partidos": [
     {
       "id": "401938808",
       "fecha": "2026-12-12T22:00Z",
       "fase": "clausura",
+      "jornada": 0,
       "season_type": 13896,
       "torneo": "clausura---final",
       "estadio": "Estadio Único Diego Armando Maradona",
