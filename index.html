@@ -27,6 +27,9 @@
         <button class="menu-item sub-item" onclick="seleccionarFase('apertura', this)">
           • Torneo Apertura 2026
         </button>
+        <button class="menu-item sub-item" onclick="seleccionarFase('anual', this)">
+          • Tabla Anual
+        </button>
       </div>
     </aside>
 
@@ -34,7 +37,7 @@
     <main class="contenido">
       <div class="cabecera-torneo">
         <h2 id="titulo-torneo-activo">Primera División - Torneo Clausura 2026</h2>
-        <div class="sub-tabs">
+        <div id="barra-sub-tabs" class="sub-tabs">
           <button class="sub-tab active" onclick="cambiarVista('partidos', this)">Partidos</button>
           <button class="sub-tab" onclick="cambiarVista('posiciones', this)">Posiciones</button>
         </div>
@@ -59,6 +62,11 @@
           <div id="titulo-playoffs" class="titulo-seccion">CUADRO DE PLAYOFFS - CLAUSURA 2026</div>
           <div id="contenedor-llaves" class="bracket-wrapper"></div>
         </div>
+      </section>
+
+      <!-- VISTA TABLA ANUAL -->
+      <section id="vista-anual" class="vista">
+        <div id="contenedor-tabla-anual">Cargando tabla anual...</div>
       </section>
     </main>
   </div>
