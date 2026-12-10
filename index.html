@@ -40,8 +40,13 @@
         </div>
       </div>
 
-      <!-- VISTA PARTIDOS -->
+      <!-- VISTA PARTIDOS CON SELECTOR DE FECHA -->
       <section id="vista-partidos" class="vista active">
+        <div class="barra-fechas">
+          <button onclick="cambiarFechaRelativa(-1)">◀ Anterior</button>
+          <select id="selector-fecha" onchange="seleccionarFechaManual(this.value)"></select>
+          <button onclick="cambiarFechaRelativa(1)">Siguiente ▶</button>
+        </div>
         <div id="titulo-lista-partidos" class="titulo-seccion">PARTIDOS - CLAUSURA 2026</div>
         <div id="lista-partidos" class="lista-partidos">Cargando partidos...</div>
       </section>
@@ -56,4 +61,3 @@
   <script src="js/app.js"></script>
 </body>
 </html>
-
