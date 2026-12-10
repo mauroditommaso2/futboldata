@@ -1,40 +1,62 @@
+let todosLosPartidosCache = [];
+let datosPosicionesCache = null;
+let faseActual = "clausura";
+
 async function cargarTodo() {
   const antiCache = `?v=${Date.now()}`;
   try {
-    // 1. Cargar partidos actuales (hoy / próximos)
     const resHoy = await fetch(`data/live/hoy.json${antiCache}`);
     const dataHoy = await resHoy.json();
     document.getElementById("ultima-act").textContent = `Act: ${dataHoy.actualizado}`;
 
-    // 2. Cargar partidos ya jugados guardados en el respaldo 2026
     let partidosHistoricos = [];
     try {
       const resBackup = await fetch(`data/backup/partidos_2026.json${antiCache}`);
       const dataBackup = await resBackup.json();
       partidosHistoricos = Object.values(dataBackup.partidos || {});
     } catch (err) {
-      console.warn("Aún no hay archivo de respaldo cargado.");
+      console.warn("Sin backup cargado aún.");
     }
 
-    // 3. Unir ambos sin duplicar por ID y ordenar del más reciente al más antiguo
     const mapaPartidos = new Map();
     [...(dataHoy.partidos || []), ...partidosHistoricos].forEach(p => {
+      if (!p.fase && p.fecha) {
+        const mes = parseInt(p.fecha.slice(5, 7), 10);
+        p.fase = mes <= 6 ? "apertura" : "clausura";
+      }
       mapaPartidos.set(p.id, p);
     });
 
-    const todosLosPartidos = Array.from(mapaPartidos.values()).sort((a, b) => {
+    todosLosPartidosCache = Array.from(mapaPartidos.values()).sort((a, b) => {
       return (b.fecha || "").localeCompare(a.fecha || "");
     });
 
-    renderPartidos(todosLosPartidos, "lista-partidos");
-
-    // 4. Cargar posiciones
     const resPos = await fetch(`data/live/posiciones.json${antiCache}`);
     const dataPos = await resPos.json();
-    renderPosiciones(dataPos.datos);
+    datosPosicionesCache = dataPos.datos;
+
+    actualizarVistaPorFase();
   } catch (e) {
     console.error("Error cargando datos:", e);
   }
+}
+
+function seleccionarFase(fase, btn) {
+  faseActual = fase;
+  document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+
+  const nombreFase = fase === "apertura" ? "Torneo Apertura 2026" : "Torneo Clausura 2026";
+  document.getElementById("titulo-torneo-activo").textContent = `Primera División - ${nombreFase}`;
+  document.getElementById("titulo-lista-partidos").textContent = `PARTIDOS - ${nombreFase.toUpperCase()}`;
+
+  actualizarVistaPorFase();
+}
+
+function actualizarVistaPorFase() {
+  const filtrados = todosLosPartidosCache.filter(p => p.fase === faseActual);
+  renderPartidos(filtrados, "lista-partidos");
+  renderPosiciones(datosPosicionesCache);
 }
 
 function formatearFechaEstado(p) {
@@ -58,7 +80,7 @@ function formatearFechaEstado(p) {
 function renderPartidos(partidos, contenedorId) {
   const cont = document.getElementById(contenedorId);
   if (!partidos || partidos.length === 0) {
-    cont.innerHTML = `<div style="padding:15px; text-align:center;">No hay partidos para mostrar.</div>`;
+    cont.innerHTML = `<div style="padding:15px; text-align:center;">No hay partidos cargados para este torneo aún.</div>`;
     return;
   }
 
@@ -131,13 +153,9 @@ function cambiarVista(vista, btn) {
   document.getElementById(`vista-${vista}`).classList.add("active");
 }
 
-function seleccionarTorneo(codigo, btn) {
-  document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-}
-
 function forzarActualizacion() {
   cargarTodo();
 }
 
 cargarTodo();
+
