@@ -9,13 +9,12 @@ URL_SCOREBOARD = f"https://{HOST}/apis/site/v2/sports/soccer/{LIGA}/scoreboard"
 URL_STANDINGS = f"https://{HOST}/apis/v2/sports/soccer/{LIGA}/standings"
 URL_SUMMARY = f"https://{HOST}/apis/site/v2/sports/soccer/{LIGA}/summary?event="
 
-
 os.makedirs("data/live", exist_ok=True)
 os.makedirs("data/backup", exist_ok=True)
 
 def obtener_json(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=20) as resp:
+    with urllib.request.urlopen(req, timeout=25) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 def cargar_backup(ruta):
@@ -36,13 +35,11 @@ def extraer_estadisticas_jugadores(summary_data):
         estadisticas_grupo = equipo_bloque.get("statistics", [])
         if not estadisticas_grupo:
             continue
-        
         labels = estadisticas_grupo[0].get("names", [])
         for atleta in estadisticas_grupo[0].get("athletes", []):
             info = atleta.get("athlete", {})
             valores = atleta.get("stats", [])
             metricas = dict(zip(labels, valores))
-            
             jugadores_stats.append({
                 "equipo": equipo_nombre,
                 "jugador": info.get("displayName", ""),
@@ -72,7 +69,12 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
         estado_texto = ev.get("status", {}).get("type", {}).get("shortDetail", "")
         fecha = ev.get("date", "")
         estadio = comp.get("venue", {}).get("fullName", "")
-        torneo = ev.get("season", {}).get("slug", "2026")
+        
+        # Identificar si pertenece al Apertura (primer semestre) o Clausura (segundo semestre)
+        season_type = ev.get("season", {}).get("type", 0)
+        season_name = ev.get("season", {}).get("slug", "")
+        mes = int(fecha[5:7]) if len(fecha) >= 7 else 1
+        fase = "apertura" if mes <= 6 else "clausura"
 
         competitors = comp.get("competitors", [])
         local = next((c for c in competitors if c.get("homeAway") == "home"), {})
@@ -81,7 +83,9 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
         partido_resumen = {
             "id": event_id,
             "fecha": fecha,
-            "torneo": torneo,
+            "fase": fase,
+            "season_type": season_type,
+            "torneo": season_name,
             "estadio": estadio,
             "estado": estado_tipo,
             "detalle_estado": estado_texto,
@@ -101,8 +105,10 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
         if partidos_lista is not None:
             partidos_lista.append(partido_resumen)
 
-        if estado_tipo == "STATUS_FULL_TIME" and event_id not in backup["partidos"]:
-            print(f"Descargando estadisticas del partido {event_id}...")
+        # Guardar en el maestro tanto terminados como programados para tener todo el fixture 2026
+        ya_estaba_completo = event_id in backup["partidos"] and "jugadores" in backup["partidos"][event_id]
+        if estado_tipo == "STATUS_FULL_TIME" and not ya_estaba_completo:
+            print(f"Descargando stats del partido {event_id} ({fase})...")
             try:
                 summary = obtener_json(f"{URL_SUMMARY}{event_id}")
                 partido_resumen["jugadores"] = extraer_estadisticas_jugadores(summary)
@@ -110,26 +116,32 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
                 nuevos += 1
             except Exception as e:
                 print(f"Error en partido {event_id}: {e}")
+                backup["partidos"][event_id] = partido_resumen
+        elif event_id not in backup["partidos"]:
+            backup["partidos"][event_id] = partido_resumen
+
     return nuevos
 
 def main():
     ahora_arg = datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%d %H:%M:%S")
-    print(f"Iniciando actualizacion: {ahora_arg}")
-
     ruta_backup = "data/backup/partidos_2026.json"
     backup = cargar_backup(ruta_backup)
     nuevos_guardados = 0
 
+    # 1. Partidos de hoy / fecha actual
     scoreboard_hoy = obtener_json(URL_SCOREBOARD)
     partidos_live = []
     nuevos_guardados += procesar_eventos(scoreboard_hoy.get("events", []), backup, partidos_live)
 
-    try:
-        scoreboard_2026 = obtener_json(f"{URL_SCOREBOARD}?dates=20260101-20261231&limit=1000")
-        nuevos_guardados += procesar_eventos(scoreboard_2026.get("events", []), backup)
-    except Exception as e:
-        print(f"Aviso temporada 2026: {e}")
+    # 2. Descargar Apertura (Ene-Jun 2026) y Clausura (Jul-Dic 2026) por separado para no perder ninguno
+    for rango in ["20260101-20260630", "20260701-20261231"]:
+        try:
+            sb_rango = obtener_json(f"{URL_SCOREBOARD}?dates={rango}&limit=1000")
+            nuevos_guardados += procesar_eventos(sb_rango.get("events", []), backup)
+        except Exception as e:
+            print(f"Aviso rango {rango}: {e}")
 
+    # 3. Tablas de posiciones
     try:
         standings = obtener_json(URL_STANDINGS)
     except Exception as e:
@@ -148,7 +160,8 @@ def main():
     
     backup["ultima_actualizacion"] = ahora_arg
     guardar_json(ruta_backup, backup)
-    print(f"Listo. Partidos nuevos guardados: {nuevos_guardados}")
+    print(f"Finalizado. Nuevos con stats: {nuevos_guardados}. Total en archivo: {len(backup['partidos'])}")
 
 if __name__ == "__main__":
     main()
+
