@@ -75,11 +75,30 @@ function seleccionarFase(fase, btn) {
   document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
 
+  const subTabs = document.getElementById("barra-sub-tabs");
+
+  if (fase === "anual") {
+    document.getElementById("titulo-torneo-activo").textContent = "Primera División - Tabla Anual 2026";
+    subTabs.style.display = "none";
+    document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+    document.getElementById("vista-anual").classList.add("active");
+    renderTablaAnual();
+    return;
+  }
+
+  subTabs.style.display = "flex";
   const nombreFase = fase === "apertura" ? "Torneo Apertura 2026" : "Torneo Clausura 2026";
   document.getElementById("titulo-torneo-activo").textContent = `Primera División - ${nombreFase}`;
 
+  // Volver a la vista activa que estuviera seleccionada en las pestañas
+  const tabActiva = document.querySelector(".sub-tab.active");
+  const vistaDestino = tabActiva && tabActiva.textContent.trim() === "Posiciones" ? "posiciones" : "partidos";
+  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+  document.getElementById(`vista-${vistaDestino}`).classList.add("active");
+
   actualizarVistaPorFase();
 }
+
 
 function actualizarVistaPorFase() {
   const partidosFase = todosLosPartidosCache.filter(p => p.fase === faseActual);
@@ -428,5 +447,101 @@ function forzarActualizacion() {
 }
 
 cargarTodo();
+
+function renderTablaAnual() {
+  const cont = document.getElementById("contenedor-tabla-anual");
+  const acumulados = new Map();
+
+  const sumarTorneo = (datosPos) => {
+    const grupos = datosPos?.children || [];
+    grupos.forEach(grupo => {
+      (grupo.standings?.entries || []).forEach(item => {
+        const eq = item.team;
+        const id = eq.id || eq.displayName;
+        const getNum = (name) => Number((item.stats || []).find(s => s.name === name)?.value || 0);
+
+        if (!acumulados.has(id)) {
+          acumulados.set(id, {
+            nombre: eq.displayName,
+            escudo: eq.logos?.at(0)?.href || "",
+            pts: 0, pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0, dg: 0
+          });
+        }
+        const reg = acumulados.get(id);
+        reg.pts += getNum("points");
+        reg.pj += getNum("gamesPlayed");
+        reg.g += getNum("wins");
+        reg.e += getNum("ties");
+        reg.p += getNum("losses");
+        reg.gf += getNum("pointsFor");
+        reg.gc += getNum("pointsAgainst");
+        reg.dg += getNum("pointDifferential");
+      });
+    });
+  };
+
+  sumarTorneo(posAperturaCache);
+  sumarTorneo(posClausuraCache);
+
+  const listaAnual = Array.from(acumulados.values()).sort((a, b) => {
+    if (b.pts !== a.pts) return b.pts - a.pts;
+    if (b.dg !== a.dg) return b.dg - a.dg;
+    return b.gf - a.gf;
+  });
+
+  if (listaAnual.length === 0) {
+    cont.innerHTML = `<div style="padding:15px; background:#11151c; border:1px solid #1e242d;">No hay datos suficientes para armar la Tabla Anual.</div>`;
+    return;
+  }
+
+  cont.innerHTML = `
+    <div class="titulo-seccion">TABLA GENERAL ANUAL 2026 (APERTURA + CLAUSURA)</div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th style="text-align:left;">Equipo</th>
+          <th>Pts</th>
+          <th>PJ</th>
+          <th>G</th>
+          <th>E</th>
+          <th>P</th>
+          <th>GF</th>
+          <th>GC</th>
+          <th>DG</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${listaAnual.map((eq, idx) => {
+          const pos = idx + 1;
+          // Indicador sutil en el borde izquierdo: verde para Libertadores (1-3) y celeste/ámbar para Sudamericana (4-9)
+          let bordeCopa = "";
+          if (pos <= 3) bordeCopa = "border-left: 3px solid #10b981;";
+          else if (pos <= 9) bordeCopa = "border-left: 3px solid #38bdf8;";
+
+          return `
+            <tr>
+              <td style="${bordeCopa} font-weight:700;">${pos}</td>
+              <td class="nom-eq"><img src="${eq.escudo}" alt=""> ${eq.nombre}</td>
+              <td style="font-weight:bold; color:#10b981;">${eq.pts}</td>
+              <td>${eq.pj}</td>
+              <td>${eq.g}</td>
+              <td>${eq.e}</td>
+              <td>${eq.p}</td>
+              <td>${eq.gf}</td>
+              <td>${eq.gc}</td>
+              <td>${eq.dg > 0 ? "+" + eq.dg : eq.dg}</td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    </table>
+    <div style="font-size:11px; color:#64748b; display:flex; gap:16px; padding:4px 2px;">
+      <span><strong style="color:#10b981;">▎</strong> Zona Copa Libertadores</span>
+      <span><strong style="color:#38bdf8;">▎</strong> Zona Copa Sudamericana</span>
+    </div>
+  `;
+}
+
 
 
