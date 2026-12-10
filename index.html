@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FútbolData - Liga Profesional 2026</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">⚽ FÚTBOLDATA <span>ARG 2026</span></div>
+    <div class="acciones">
+      <span id="ultima-act" class="hora-act">Cargando...</span>
+      <button id="btn-actualizar" onclick="forzarActualizacion()">🔄 Actualizar</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" onclick="cambiarTab('partidos', this)">Partidos</button>
+    <button class="tab" onclick="cambiarTab('posiciones', this)">Posiciones</button>
+    <button class="tab" onclick="cambiarTab('backup', this)">Backup & Stats</button>
+  </nav>
+
+  <main class="contenedor">
+    <!-- SECCIÓN PARTIDOS -->
+    <section id="vista-partidos" class="vista active">
+      <div class="titulo-seccion">LIGA PROFESIONAL ARGENTINA - FECHA ACTUAL</div>
+      <div id="lista-partidos" class="lista-partidos">Cargando partidos...</div>
+    </section>
+
+    <!-- SECCIÓN POSICIONES -->
+    <section id="vista-posiciones" class="vista">
+      <div class="titulo-seccion">TABLA DE POSICIONES 2026</div>
+      <div id="contenedor-tablas">Cargando posiciones...</div>
+    </section>
+
+    <!-- SECCIÓN BACKUP -->
+    <section id="vista-backup" class="vista">
+      <div class="titulo-seccion">BASE DE DATOS HISTÓRICA (ESTILO OPTA)</div>
+      <div class="card-backup">
+        <p id="resumen-backup">Cargando historial...</p>
+        <a href="data/backup/partidos_2026.json" download="partidos_2026_backup.json" class="btn-descargar">
+          ⬇️ Descargar JSON Completo (Backup)
+        </a>
+      </div>
+      <div id="lista-backup" class="lista-partidos"></div>
+    </section>
+  </main>
+
+  <!-- MODAL PARA VER ESTADÍSTICAS DE UN PARTIDO -->
+  <div id="modal-stats" class="modal oculto" onclick="cerrarModal(event)">
+    <div class="modal-contenido">
+      <div class="modal-header">
+        <h3 id="modal-titulo">Estadísticas del Partido</h3>
+        <button onclick="document.getElementById('modal-stats').classList.add('oculto')">✖</button>
+      </div>
+      <div id="modal-cuerpo" class="tabla-scroll"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
