@@ -3,18 +3,18 @@ import os
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
-# Configuración básica
 LIGA = "arg.1"
-URL_SCOREBOARD = f"https://espn.com{LIGA}/scoreboard"
-URL_STANDINGS = f"https://espn.com{LIGA}/standings"
-URL_SUMMARY = f"https://espn.com{LIGA}/summary?event="
+DOMINIO = "https://espn.com"
+URL_SCOREBOARD = f"https://{DOMINIO}/apis/site/v2/sports/soccer/{LIGA}/scoreboard"
+URL_STANDINGS = f"https://{DOMINIO}/apis/v2/sports/soccer/{LIGA}/standings"
+URL_SUMMARY = f"https://{DOMINIO}/apis/site/v2/sports/soccer/{LIGA}/summary?event="
 
 os.makedirs("data/live", exist_ok=True)
 os.makedirs("data/backup", exist_ok=True)
 
 def obtener_json(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=15) as resp:
+    with urllib.request.urlopen(req, timeout=20) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 def cargar_backup(ruta):
@@ -36,7 +36,6 @@ def extraer_estadisticas_jugadores(summary_data):
         if not estadisticas_grupo:
             continue
         
-        # ESPN agrupa las métricas de fútbol en una lista de nombres (labels) y valores (stats)
         labels = estadisticas_grupo[0].get("names", [])
         for atleta in estadisticas_grupo[0].get("athletes", []):
             info = atleta.get("athlete", {})
@@ -59,28 +58,13 @@ def extraer_estadisticas_jugadores(summary_data):
                 "amarillas": metricas.get("yellowCards", "0"),
                 "rojas": metricas.get("redCards", "0"),
                 "atajadas": metricas.get("saves", "0"),
-                "raw_stats": metricas  # Guardamos todo lo demás por si en el futuro querés sumar columnas
+                "raw_stats": metricas
             })
     return jugadores_stats
 
-def main():
-    ahora_arg = datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%d %H:%M:%S")
-    print(f"Iniciando actualización: {ahora_arg}")
-
-    # 1. Descargar partidos actuales y tablas
-    scoreboard = obtener_json(URL_SCOREBOARD)
-    try:
-        standings = obtener_json(URL_STANDINGS)
-    except Exception as e:
-        print(f"Aviso: No se pudo actualizar tabla de posiciones ({e})")
-        standings = {}
-
-    partidos_live = []
-    ruta_backup = "data/backup/partidos_2026.json"
-    backup = cargar_backup(ruta_backup)
-    nuevos_guardados = 0
-
-    for ev in scoreboard.get("events", []):
+def procesar_eventos(eventos, backup, partidos_lista=None):
+    nuevos = 0
+    for ev in eventos:
         event_id = ev.get("id")
         comp = ev.get("competitions", [{}])[0]
         estado_tipo = ev.get("status", {}).get("type", {}).get("name", "")
@@ -113,20 +97,44 @@ def main():
                 "goles": visitante.get("score", "0")
             }
         }
-        partidos_live.append(partido_resumen)
+        if partidos_lista is not None:
+            partidos_lista.append(partido_resumen)
 
-        # 2. Si el partido terminó y aún no está en el backup, bajamos el detalle estilo Opta
         if estado_tipo == "STATUS_FULL_TIME" and event_id not in backup["partidos"]:
-            print(f"Descargando estadísticas detalladas del partido {event_id}...")
+            print(f"Descargando estadisticas del partido {event_id}...")
             try:
                 summary = obtener_json(f"{URL_SUMMARY}{event_id}")
                 partido_resumen["jugadores"] = extraer_estadisticas_jugadores(summary)
                 backup["partidos"][event_id] = partido_resumen
-                nuevos_guardados += 1
+                nuevos += 1
             except Exception as e:
-                print(f"Error descargando detalle de {event_id}: {e}")
+                print(f"Error en partido {event_id}: {e}")
+    return nuevos
 
-    # 3. Guardar archivos finales
+def main():
+    ahora_arg = datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%d %H:%M:%S")
+    print(f"Iniciando actualizacion: {ahora_arg}")
+
+    ruta_backup = "data/backup/partidos_2026.json"
+    backup = cargar_backup(ruta_backup)
+    nuevos_guardados = 0
+
+    scoreboard_hoy = obtener_json(URL_SCOREBOARD)
+    partidos_live = []
+    nuevos_guardados += procesar_eventos(scoreboard_hoy.get("events", []), backup, partidos_live)
+
+    try:
+        scoreboard_2026 = obtener_json(f"{URL_SCOREBOARD}?dates=20260101-20261231&limit=1000")
+        nuevos_guardados += procesar_eventos(scoreboard_2026.get("events", []), backup)
+    except Exception as e:
+        print(f"Aviso temporada 2026: {e}")
+
+    try:
+        standings = obtener_json(URL_STANDINGS)
+    except Exception as e:
+        print(f"Aviso posiciones: {e}")
+        standings = {}
+
     guardar_json("data/live/hoy.json", {
         "actualizado": ahora_arg,
         "partidos": partidos_live
@@ -136,10 +144,10 @@ def main():
             "actualizado": ahora_arg,
             "datos": standings
         })
-    if nuevos_guardados > 0:
-        backup["ultima_actualizacion"] = ahora_arg
-        guardar_json(ruta_backup, backup)
-        print(f"Se agregaron {nuevos_guardados} partidos nuevos al backup.")
+    
+    backup["ultima_actualizacion"] = ahora_arg
+    guardar_json(ruta_backup, backup)
+    print(f"Listo. Partidos nuevos guardados: {nuevos_guardados}")
 
 if __name__ == "__main__":
     main()
