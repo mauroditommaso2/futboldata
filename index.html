@@ -40,7 +40,7 @@
         </div>
       </div>
 
-      <!-- VISTA PARTIDOS CON SELECTOR DE FECHA -->
+      <!-- VISTA PARTIDOS -->
       <section id="vista-partidos" class="vista active">
         <div class="barra-fechas">
           <button onclick="cambiarFechaRelativa(-1)">◀ Anterior</button>
@@ -51,9 +51,14 @@
         <div id="lista-partidos" class="lista-partidos">Cargando partidos...</div>
       </section>
 
-      <!-- VISTA POSICIONES -->
+      <!-- VISTA POSICIONES (TABLAS + CUADRO DE PLAYOFFS) -->
       <section id="vista-posiciones" class="vista">
         <div id="contenedor-tablas">Cargando posiciones...</div>
+
+        <div id="bloque-llaves" style="display:none; margin-top: 18px;">
+          <div id="titulo-playoffs" class="titulo-seccion">CUADRO DE PLAYOFFS - CLAUSURA 2026</div>
+          <div id="contenedor-llaves" class="bracket-wrapper"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -61,3 +66,4 @@
   <script src="js/app.js"></script>
 </body>
 </html>
+
