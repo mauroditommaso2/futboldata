@@ -14,7 +14,7 @@ body {
 .topbar {
   background-color: #11151c;
   color: #f8fafc;
-  padding: 12px 16px;
+  padding: 12px 18px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -23,25 +23,15 @@ body {
 
 .logo {
   font-weight: 800;
-  font-size: 15px;
+  font-size: 16px;
   letter-spacing: 0.8px;
   color: #ffffff;
-}
-
-.logo span {
-  background: #1a222d;
-  color: #10b981;
-  border: 1px solid #263140;
-  padding: 2px 7px;
-  border-radius: 4px;
-  font-size: 11px;
-  margin-left: 6px;
 }
 
 .acciones {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .hora-act {
@@ -58,7 +48,7 @@ button {
   cursor: pointer;
   font-weight: 600;
   font-size: 12px;
-  transition: background 0.15s, border-color 0.15s;
+  transition: all 0.15s;
 }
 
 button:hover {
@@ -67,37 +57,103 @@ button:hover {
   color: #ffffff;
 }
 
-.tabs {
+/* ESTRUCTURA CON MENÚ A LA IZQUIERDA */
+.layout {
   display: flex;
-  background: #0d1015;
+  max-width: 1150px;
+  margin: 18px auto;
+  padding: 0 14px;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  background: #11151c;
+  border: 1px solid #1e242d;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.menu-titulo {
+  background: #141922;
+  color: #10b981;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  padding: 10px 12px;
   border-bottom: 1px solid #1e242d;
 }
 
-.tab {
-  flex: 1;
+.menu-item {
+  width: 100%;
+  text-align: left;
   background: transparent;
-  color: #64748b;
-  padding: 11px;
   border: none;
+  border-bottom: 1px solid #1a2029;
   border-radius: 0;
-  border-bottom: 2px solid transparent;
+  padding: 10px 12px;
+  color: #94a3b8;
+  font-weight: 500;
 }
 
-.tab:hover {
-  background: #131820;
-  color: #cbd5e1;
+.menu-item:last-child {
+  border-bottom: none;
 }
 
-.tab.active {
-  color: #10b981;
-  border-bottom: 2px solid #10b981;
+.menu-item:hover {
+  background: #161c26;
+  color: #f8fafc;
+}
+
+.menu-item.active {
+  background: #18222f;
+  color: #ffffff;
+  font-weight: 700;
+  border-left: 3px solid #10b981;
+}
+
+.contenido {
+  flex: 1;
+  min-width: 0;
+}
+
+.cabecera-torneo {
   background: #11151c;
+  border: 1px solid #1e242d;
+  border-radius: 6px;
+  padding: 12px 15px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.contenedor {
-  max-width: 860px;
-  margin: 16px auto;
-  padding: 0 12px;
+.cabecera-torneo h2 {
+  font-size: 15px;
+  color: #f8fafc;
+}
+
+.sub-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.sub-tab {
+  background: #0d1015;
+  color: #94a3b8;
+  border: 1px solid #1e242d;
+  padding: 6px 14px;
+}
+
+.sub-tab.active {
+  background: #10b981;
+  color: #052e16;
+  border-color: #10b981;
+  font-weight: 700;
 }
 
 .vista {
@@ -118,7 +174,6 @@ button:hover {
   border: 1px solid #1e242d;
   border-bottom: none;
   border-radius: 6px 6px 0 0;
-  text-transform: uppercase;
 }
 
 .lista-partidos {
@@ -130,9 +185,9 @@ button:hover {
 
 .partido-fila {
   display: grid;
-  grid-template-columns: 75px 1fr 68px 1fr 72px;
+  grid-template-columns: 95px 1fr 68px 1fr;
   align-items: center;
-  padding: 9px 12px;
+  padding: 9px 14px;
   border-bottom: 1px solid #1a2029;
 }
 
@@ -148,7 +203,6 @@ button:hover {
   font-size: 11px;
   font-weight: 600;
   color: #64748b;
-  text-align: center;
 }
 
 .estado.vivo {
@@ -194,19 +248,6 @@ button:hover {
   color: #ffffff;
 }
 
-.btn-stats {
-  background: #18202c;
-  border-color: #283344;
-  font-size: 11px;
-  padding: 4px 8px;
-  color: #94a3b8;
-}
-
-.btn-stats:hover {
-  color: #10b981;
-  border-color: #10b981;
-}
-
 table {
   width: 100%;
   border-collapse: collapse;
@@ -242,72 +283,18 @@ td.nom-eq img {
   height: 18px;
 }
 
-.card-backup {
-  background: #11151c;
-  padding: 15px;
-  border: 1px solid #1e242d;
-  border-radius: 0 0 6px 6px;
-  margin-bottom: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+/* RESPONSIVE PARA CELULAR */
+@media (max-width: 720px) {
+  .layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+  }
+  .partido-fila {
+    grid-template-columns: 70px 1fr 56px 1fr;
+    padding: 8px;
+    font-size: 12px;
+  }
 }
 
-.btn-descargar {
-  background: #10b981;
-  color: #052e16;
-  text-decoration: none;
-  padding: 7px 13px;
-  border-radius: 5px;
-  font-weight: 700;
-  font-size: 12px;
-}
-
-.btn-descargar:hover {
-  background: #34d399;
-}
-
-.modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.85);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 99;
-}
-
-.modal.oculto {
-  display: none;
-}
-
-.modal-contenido {
-  background: #11151c;
-  width: 95%;
-  max-width: 820px;
-  max-height: 85vh;
-  border-radius: 8px;
-  border: 1px solid #283344;
-  display: flex;
-  flex-direction: column;
-}
-
-.modal-header {
-  background: #161c26;
-  padding: 12px 15px;
-  border-bottom: 1px solid #242c38;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #f8fafc;
-}
-
-.tabla-scroll {
-  overflow: auto;
-  padding: 10px;
-}
