@@ -61,6 +61,32 @@ def extraer_estadisticas_jugadores(summary_data):
             })
     return jugadores_stats
 
+def detectar_ronda(ev, comp):
+    # Buscar en notes (donde ESPN pone "Round 1", "Quarterfinals", "Final", etc.)
+    notas = comp.get("notes", [])
+    texto_nota = notas[0].get("headline", "") if notas else ""
+    semana = ev.get("week", {}).get("number", 0)
+    ronda_texto = texto_nota or (f"Fecha {semana}" if semana else "")
+
+    t = ronda_texto.lower()
+    if "final" in t and "semi" not in t and "quarter" not in t and "cuartos" not in t and "octavos" not in t:
+        return "Final"
+    if "semi" in t:
+        return "Semifinal"
+    if "quarter" in t or "cuartos" in t:
+        return "Cuartos de Final"
+    if "round of 16" in t or "octavos" in t:
+        return "Octavos de Final"
+    if "round " in t:
+        num = "".join(c for c in t.split("round ")[-1] if c.isdigit())
+        if num:
+            return f"Fecha {num}"
+    if "fecha " in t:
+        num = "".join(c for c in t.split("fecha ")[-1] if c.isdigit())
+        if num:
+            return f"Fecha {num}"
+    return ronda_texto
+
 def procesar_eventos(eventos, backup, partidos_lista=None):
     nuevos = 0
     for ev in eventos:
@@ -73,7 +99,7 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
         
         season_type = ev.get("season", {}).get("type", 0)
         season_name = ev.get("season", {}).get("slug", "")
-        semana = ev.get("week", {}).get("number", 0)
+        ronda = detectar_ronda(ev, comp)
         mes = int(fecha[5:7]) if len(fecha) >= 7 else 1
         fase = "apertura" if mes <= 6 else "clausura"
 
@@ -85,7 +111,7 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
             "id": event_id,
             "fecha": fecha,
             "fase": fase,
-            "jornada": semana,
+            "ronda": ronda,
             "season_type": season_type,
             "torneo": season_name,
             "estadio": estadio,
@@ -140,6 +166,7 @@ def main():
         try:
             sb_mes = obtener_json(f"{URL_SCOREBOARD}?dates={rango}&limit=200")
             eventos_mes = sb_mes.get("events", [])
+            print(f"Mes {mes:02d}: {len(eventos_mes)} partidos")
             nuevos_guardados += procesar_eventos(eventos_mes, backup)
         except Exception as e:
             print(f"Aviso mes {mes:02d}: {e}")
