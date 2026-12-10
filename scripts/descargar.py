@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import calendar
 import urllib.request
 from datetime import datetime, timezone, timedelta
@@ -62,7 +63,6 @@ def extraer_estadisticas_jugadores(summary_data):
     return jugadores_stats
 
 def detectar_ronda(ev, comp):
-    # Buscar en notes (donde ESPN pone "Round 1", "Quarterfinals", "Final", etc.)
     notas = comp.get("notes", [])
     texto_nota = notas[0].get("headline", "") if notas else ""
     semana = ev.get("week", {}).get("number", 0)
@@ -140,6 +140,7 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
                 partido_resumen["jugadores"] = extraer_estadisticas_jugadores(summary)
                 backup["partidos"][event_id] = partido_resumen
                 nuevos += 1
+                time.sleep(0.2)
             except Exception as e:
                 print(f"Error en partido {event_id}: {e}")
                 backup["partidos"][event_id] = partido_resumen
@@ -160,16 +161,22 @@ def main():
     partidos_live = []
     nuevos_guardados += procesar_eventos(scoreboard_hoy.get("events", []), backup, partidos_live)
 
+    # Recorrer quincena por quincena todo 2026
     for mes in range(1, 13):
         ultimo_dia = calendar.monthrange(2026, mes)[1]
-        rango = f"2026{mes:02d}01-2026{mes:02d}{ultimo_dia:02d}"
-        try:
-            sb_mes = obtener_json(f"{URL_SCOREBOARD}?dates={rango}&limit=200")
-            eventos_mes = sb_mes.get("events", [])
-            print(f"Mes {mes:02d}: {len(eventos_mes)} partidos")
-            nuevos_guardados += procesar_eventos(eventos_mes, backup)
-        except Exception as e:
-            print(f"Aviso mes {mes:02d}: {e}")
+        tramos = [
+            f"2026{mes:02d}01-2026{mes:02d}15",
+            f"2026{mes:02d}16-2026{mes:02d}{ultimo_dia:02d}"
+        ]
+        for rango in tramos:
+            try:
+                sb_tramo = obtener_json(f"{URL_SCOREBOARD}?dates={rango}&limit=200")
+                eventos = sb_tramo.get("events", [])
+                print(f"Tramo {rango}: {len(eventos)} partidos")
+                nuevos_guardados += procesar_eventos(eventos, backup)
+                time.sleep(0.3)
+            except Exception as e:
+                print(f"Aviso tramo {rango}: {e}")
 
     try:
         pos_actual = obtener_json(URL_STANDINGS)
