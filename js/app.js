@@ -34,6 +34,10 @@ async function cargarTodo() {
       return (a.fecha || "").localeCompare(b.fecha || "");
     });
 
+    // Asignar Fecha 1..16, Octavos, Cuartos, Semifinal, Final a cada torneo
+    asignarRondasFixture(todosLosPartidosCache.filter(p => p.fase === "apertura"));
+    asignarRondasFixture(todosLosPartidosCache.filter(p => p.fase === "clausura"));
+
     try {
       const resClau = await fetch(`data/live/posiciones_clausura.json${antiCache}`);
       posClausuraCache = (await resClau.json()).datos;
@@ -50,16 +54,23 @@ async function cargarTodo() {
   }
 }
 
-function obtenerEtiquetaFecha(p) {
-  if (p.ronda && p.ronda.trim() !== "") {
-    return p.ronda;
-  }
-  if (p.fecha) {
-    const d = new Date(p.fecha);
-    const dia = d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" });
-    return `Fecha (${dia})`;
-  }
-  return "Sin fecha";
+function asignarRondasFixture(partidosFase) {
+  // 30 equipos = 15 partidos por fecha en fase de zonas (16 fechas = 240 partidos)
+  // Luego Playoffs: Octavos (8 partidos), Cuartos (4), Semifinal (2), Final (1)
+  partidosFase.forEach((p, idx) => {
+    if (idx < 240) {
+      const numFecha = Math.floor(idx / 15) + 1;
+      p.rondaCalculada = `Fecha ${numFecha}`;
+    } else if (idx < 248) {
+      p.rondaCalculada = "Octavos de Final";
+    } else if (idx < 252) {
+      p.rondaCalculada = "Cuartos de Final";
+    } else if (idx < 254) {
+      p.rondaCalculada = "Semifinal";
+    } else {
+      p.rondaCalculada = "Final";
+    }
+  });
 }
 
 function seleccionarFase(fase, btn) {
@@ -77,7 +88,7 @@ function actualizarVistaPorFase() {
   const partidosFase = todosLosPartidosCache.filter(p => p.fase === faseActual);
 
   const setFechas = new Set();
-  partidosFase.forEach(p => setFechas.add(obtenerEtiquetaFecha(p)));
+  partidosFase.forEach(p => setFechas.add(p.rondaCalculada));
   fechasDisponibles = Array.from(setFechas);
 
   const select = document.getElementById("selector-fecha");
@@ -117,7 +128,7 @@ function renderPartidosDeFechaSeleccionada() {
   document.getElementById("titulo-lista-partidos").textContent = `${nombreFase} · ${fechaSeleccionada.toUpperCase()}`;
 
   const filtrados = todosLosPartidosCache.filter(
-    p => p.fase === faseActual && obtenerEtiquetaFecha(p) === fechaSeleccionada
+    p => p.fase === faseActual && p.rondaCalculada === fechaSeleccionada
   );
   renderPartidos(filtrados, "lista-partidos");
 }
@@ -221,7 +232,5 @@ function forzarActualizacion() {
 }
 
 cargarTodo();
-
-
 
 
