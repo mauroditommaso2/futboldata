@@ -73,6 +73,7 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
         
         season_type = ev.get("season", {}).get("type", 0)
         season_name = ev.get("season", {}).get("slug", "")
+        semana = ev.get("week", {}).get("number", 0)
         mes = int(fecha[5:7]) if len(fecha) >= 7 else 1
         fase = "apertura" if mes <= 6 else "clausura"
 
@@ -84,6 +85,7 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
             "id": event_id,
             "fecha": fecha,
             "fase": fase,
+            "jornada": semana,
             "season_type": season_type,
             "torneo": season_name,
             "estadio": estadio,
@@ -115,7 +117,9 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
             except Exception as e:
                 print(f"Error en partido {event_id}: {e}")
                 backup["partidos"][event_id] = partido_resumen
-        elif event_id not in backup["partidos"]:
+        else:
+            if event_id in backup["partidos"] and "jugadores" in backup["partidos"][event_id]:
+                partido_resumen["jugadores"] = backup["partidos"][event_id]["jugadores"]
             backup["partidos"][event_id] = partido_resumen
 
     return nuevos
@@ -126,31 +130,26 @@ def main():
     backup = cargar_backup(ruta_backup)
     nuevos_guardados = 0
 
-    # 1. Partidos actuales
     scoreboard_hoy = obtener_json(URL_SCOREBOARD)
     partidos_live = []
     nuevos_guardados += procesar_eventos(scoreboard_hoy.get("events", []), backup, partidos_live)
 
-    # 2. Recorrer los 12 meses de 2026 uno por uno para no perder ningún partido
     for mes in range(1, 13):
         ultimo_dia = calendar.monthrange(2026, mes)[1]
         rango = f"2026{mes:02d}01-2026{mes:02d}{ultimo_dia:02d}"
         try:
             sb_mes = obtener_json(f"{URL_SCOREBOARD}?dates={rango}&limit=200")
             eventos_mes = sb_mes.get("events", [])
-            print(f"Mes {mes:02d}: {len(eventos_mes)} partidos encontrados")
             nuevos_guardados += procesar_eventos(eventos_mes, backup)
         except Exception as e:
             print(f"Aviso mes {mes:02d}: {e}")
 
-    # 3. Descargar posiciones separadas (Apertura y Clausura)
     try:
         pos_actual = obtener_json(URL_STANDINGS)
         guardar_json("data/live/posiciones_clausura.json", {"actualizado": ahora_arg, "datos": pos_actual})
     except Exception as e:
         print(f"Aviso posiciones clausura: {e}")
 
-    # Buscar tabla del Apertura probando los seasontypes de primer semestre
     pos_apertura_guardada = False
     for st in range(1, 5):
         try:
@@ -176,4 +175,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
