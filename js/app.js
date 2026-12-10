@@ -1,5 +1,6 @@
 let todosLosPartidosCache = [];
-let datosPosicionesCache = null;
+let posAperturaCache = null;
+let posClausuraCache = null;
 let faseActual = "clausura";
 
 async function cargarTodo() {
@@ -31,9 +32,15 @@ async function cargarTodo() {
       return (b.fecha || "").localeCompare(a.fecha || "");
     });
 
-    const resPos = await fetch(`data/live/posiciones.json${antiCache}`);
-    const dataPos = await resPos.json();
-    datosPosicionesCache = dataPos.datos;
+    try {
+      const resClau = await fetch(`data/live/posiciones_clausura.json${antiCache}`);
+      posClausuraCache = (await resClau.json()).datos;
+    } catch (e) {}
+
+    try {
+      const resAp = await fetch(`data/live/posiciones_apertura.json${antiCache}`);
+      posAperturaCache = (await resAp.json()).datos;
+    } catch (e) {}
 
     actualizarVistaPorFase();
   } catch (e) {
@@ -56,7 +63,9 @@ function seleccionarFase(fase, btn) {
 function actualizarVistaPorFase() {
   const filtrados = todosLosPartidosCache.filter(p => p.fase === faseActual);
   renderPartidos(filtrados, "lista-partidos");
-  renderPosiciones(datosPosicionesCache);
+
+  const tablaAUsar = faseActual === "apertura" ? posAperturaCache : posClausuraCache;
+  renderPosiciones(tablaAUsar);
 }
 
 function formatearFechaEstado(p) {
@@ -104,7 +113,7 @@ function renderPosiciones(datos) {
   const cont = document.getElementById("contenedor-tablas");
   const grupos = datos?.children || [];
   if (grupos.length === 0) {
-    cont.innerHTML = `<div style="padding:15px; background:#11151c; border:1px solid #1e242d;">Tabla de posiciones no disponible aún.</div>`;
+    cont.innerHTML = `<div style="padding:15px; background:#11151c; border:1px solid #1e242d;">Tabla de posiciones no disponible para esta fase.</div>`;
     return;
   }
 
@@ -158,4 +167,5 @@ function forzarActualizacion() {
 }
 
 cargarTodo();
+
 
