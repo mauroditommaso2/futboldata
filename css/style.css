@@ -57,7 +57,6 @@ button:hover {
   color: #ffffff;
 }
 
-/* ESTRUCTURA CON MENÚ A LA IZQUIERDA */
 .layout {
   display: flex;
   max-width: 1150px;
@@ -86,6 +85,15 @@ button:hover {
   border-bottom: 1px solid #1e242d;
 }
 
+.menu-subtitulo {
+  background: #0d1015;
+  color: #cbd5e1;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #1a2029;
+}
+
 .menu-item {
   width: 100%;
   text-align: left;
@@ -93,7 +101,7 @@ button:hover {
   border: none;
   border-bottom: 1px solid #1a2029;
   border-radius: 0;
-  padding: 10px 12px;
+  padding: 9px 12px 9px 22px;
   color: #94a3b8;
   font-weight: 500;
 }
@@ -185,7 +193,7 @@ button:hover {
 
 .partido-fila {
   display: grid;
-  grid-template-columns: 95px 1fr 68px 1fr;
+  grid-template-columns: 105px 1fr 68px 1fr;
   align-items: center;
   padding: 9px 14px;
   border-bottom: 1px solid #1a2029;
@@ -283,7 +291,6 @@ td.nom-eq img {
   height: 18px;
 }
 
-/* RESPONSIVE PARA CELULAR */
 @media (max-width: 720px) {
   .layout {
     flex-direction: column;
@@ -292,9 +299,8 @@ td.nom-eq img {
     width: 100%;
   }
   .partido-fila {
-    grid-template-columns: 70px 1fr 56px 1fr;
+    grid-template-columns: 80px 1fr 56px 1fr;
     padding: 8px;
     font-size: 12px;
   }
 }
-
