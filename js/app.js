@@ -34,7 +34,6 @@ async function cargarTodo() {
       return (a.fecha || "").localeCompare(b.fecha || "");
     });
 
-    // Asignar Fecha 1..16, Octavos, Cuartos, Semifinal, Final a cada torneo
     asignarRondasFixture(todosLosPartidosCache.filter(p => p.fase === "apertura"));
     asignarRondasFixture(todosLosPartidosCache.filter(p => p.fase === "clausura"));
 
@@ -55,8 +54,6 @@ async function cargarTodo() {
 }
 
 function asignarRondasFixture(partidosFase) {
-  // 30 equipos = 15 partidos por fecha en fase de zonas (16 fechas = 240 partidos)
-  // Luego Playoffs: Octavos (8 partidos), Cuartos (4), Semifinal (2), Final (1)
   partidosFase.forEach((p, idx) => {
     if (idx < 240) {
       const numFecha = Math.floor(idx / 15) + 1;
@@ -97,7 +94,7 @@ function actualizarVistaPorFase() {
     fechaSeleccionada = "";
   } else {
     select.innerHTML = fechasDisponibles.map(f => `<option value="${f}">${f}</option>`).join("");
-    fechaSeleccionada = fechasDisponibles[fechasDisponibles.length - 1];
+    fechaSeleccionada = fechasDisponibles.at(-1);
     select.value = fechaSeleccionada;
   }
 
@@ -105,6 +102,7 @@ function actualizarVistaPorFase() {
 
   const tablaAUsar = faseActual === "apertura" ? posAperturaCache : posClausuraCache;
   renderPosiciones(tablaAUsar);
+  renderLlavesEnPosiciones(partidosFase, tablaAUsar);
 }
 
 function seleccionarFechaManual(valor) {
@@ -117,7 +115,7 @@ function cambiarFechaRelativa(delta) {
   const idxActual = fechasDisponibles.indexOf(fechaSeleccionada);
   const nuevoIdx = idxActual + delta;
   if (nuevoIdx >= 0 && nuevoIdx < fechasDisponibles.length) {
-    fechaSeleccionada = fechasDisponibles[nuevoIdx];
+    fechaSeleccionada = fechasDisponibles.at(nuevoIdx);
     document.getElementById("selector-fecha").value = fechaSeleccionada;
     renderPartidosDeFechaSeleccionada();
   }
@@ -173,6 +171,204 @@ function renderPartidos(partidos, contenedorId) {
     `;
   }).join("");
 }
+function ordenarCrucesPorArbol(octavos, cuartos, semis, finalArr) {
+  const buscarPartidoDeEquipos = (lista, eq1, eq2) => {
+    return lista.find(p =>
+      [p.local.nombre, p.visitante.nombre].includes(eq1) ||
+      [p.local.nombre, p.visitante.nombre].includes(eq2)
+    );
+  };
+
+  if (finalArr.length === 1 && semis.length === 2) {
+    const fin = finalArr.at(0);
+    const semi1 = buscarPartidoDeEquipos(semis, fin.local.nombre, "") || semis.at(0);
+    const semi2 = semis.find(s => s.id !== semi1.id) || semis.at(1);
+    semis = [semi1, semi2];
+  }
+
+  if (semis.length === 2 && cuartos.length === 4) {
+    const cuartosOrdenados = [];
+    semis.forEach(s => {
+      const c1 = buscarPartidoDeEquipos(cuartos, s.local.nombre, "");
+      const c2 = buscarPartidoDeEquipos(cuartos, s.visitante.nombre, "");
+      if (c1 && !cuartosOrdenados.includes(c1)) cuartosOrdenados.push(c1);
+      if (c2 && !cuartosOrdenados.includes(c2)) cuartosOrdenados.push(c2);
+    });
+    cuartos.forEach(c => { if (!cuartosOrdenados.includes(c)) cuartosOrdenados.push(c); });
+    cuartos = cuartosOrdenados;
+  }
+
+  if (cuartos.length === 4 && octavos.length === 8) {
+    const octavosOrdenados = [];
+    cuartos.forEach(c => {
+      const o1 = buscarPartidoDeEquipos(octavos, c.local.nombre, "");
+      const o2 = buscarPartidoDeEquipos(octavos, c.visitante.nombre, "");
+      if (o1 && !octavosOrdenados.includes(o1)) octavosOrdenados.push(o1);
+      if (o2 && !octavosOrdenados.includes(o2)) octavosOrdenados.push(o2);
+    });
+    octavos.forEach(o => { if (!octavosOrdenados.includes(o)) octavosOrdenados.push(o); });
+    octavos = octavosOrdenados;
+  }
+
+  return { octavos, cuartos, semis, finalArr };
+}
+
+function renderTarjetaLlave(p, esFinal = false) {
+  if (!p) {
+    return `
+      <div class="llave-card ${esFinal ? "final-card" : ""}">
+        <div class="llave-fecha"><span>A definir</span></div>
+        <div class="llave-equipo"><div class="llave-eq-info"><span>Por definir</span></div><span class="llave-goles">-</span></div>
+        <div class="llave-equipo"><div class="llave-eq-info"><span>Por definir</span></div><span class="llave-goles">-</span></div>
+      </div>
+    `;
+  }
+
+  const finalizado = p.estado === "STATUS_FULL_TIME";
+  const golesL = Number(p.local.goles || 0);
+  const golesV = Number(p.visitante.goles || 0);
+  const detalle = (p.detalle_estado || "").toLowerCase();
+
+  let ganaLocal = false;
+  let ganaVisitante = false;
+  if (finalizado) {
+    if (golesL > golesV) ganaLocal = true;
+    else if (golesV > golesL) ganaVisitante = true;
+    else if (detalle.includes(p.local.abreviatura?.toLowerCase() || "___")) ganaLocal = true;
+    else if (detalle.includes(p.visitante.abreviatura?.toLowerCase() || "___")) ganaVisitante = true;
+  }
+
+  const fechaCorta = p.fecha
+    ? new Date(p.fecha).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" })
+    : (p.etiquetaSub || "Proyección");
+
+  return `
+    <div class="llave-card ${esFinal ? "final-card" : ""}">
+      <div class="llave-fecha">
+        <span>${fechaCorta}</span>
+        <span>${finalizado ? p.detalle_estado : (p.etiquetaEstado || "Programado")}</span>
+      </div>
+      <div class="llave-equipo ${ganaLocal ? "ganador" : ""}">
+        <div class="llave-eq-info">
+          ${p.local.escudo ? `<img src="${p.local.escudo}" alt="">` : ""}
+          <span>${p.local.nombre}</span>
+        </div>
+        <span class="llave-goles">${p.estado === "STATUS_SCHEDULED" ? "-" : p.local.goles}</span>
+      </div>
+      <div class="llave-equipo ${ganaVisitante ? "ganador" : ""}">
+        <div class="llave-eq-info">
+          ${p.visitante.escudo ? `<img src="${p.visitante.escudo}" alt="">` : ""}
+          <span>${p.visitante.nombre}</span>
+        </div>
+        <span class="llave-goles">${p.estado === "STATUS_SCHEDULED" ? "-" : p.visitante.goles}</span>
+      </div>
+    </div>
+  `;
+}
+
+function generarOctavosProyectados(datosPos) {
+  const grupos = datosPos?.children || [];
+  if (grupos.length < 2) return [];
+
+  const ordenarZona = (grupo) => {
+    return [...(grupo.standings?.entries || [])].sort((a, b) => {
+      const getStat = (item, name) => Number((item.stats || []).find(s => s.name === name)?.value || 0);
+      const ptsDiff = getStat(b, "points") - getStat(a, "points");
+      if (ptsDiff !== 0) return ptsDiff;
+      return getStat(b, "pointDifferential") - getStat(a, "pointDifferential");
+    });
+  };
+
+  const zonaA = ordenarZona(grupos.at(0));
+  const zonaB = ordenarZona(grupos.at(1));
+  if (zonaA.length < 8 || zonaB.length < 8) return [];
+
+  const armarCruce = (eqL, posL, eqV, posV) => ({
+    estado: "STATUS_SCHEDULED",
+    etiquetaSub: "Cruce proyectado",
+    etiquetaEstado: `${posL} vs ${posV}`,
+    local: { nombre: `${posL} ${eqL.team.displayName}`, escudo: eqL.team.logos?.at(0)?.href || "", goles: "-" },
+    visitante: { nombre: `${posV} ${eqV.team.displayName}`, escudo: eqV.team.logos?.at(0)?.href || "", goles: "-" }
+  });
+
+  return [
+    armarCruce(zonaA.at(0), "1°A", zonaB.at(7), "8°B"),
+    armarCruce(zonaB.at(3), "4°B", zonaA.at(4), "5°A"),
+    armarCruce(zonaB.at(1), "2°B", zonaA.at(6), "7°A"),
+    armarCruce(zonaA.at(2), "3°A", zonaB.at(5), "6°B"),
+    armarCruce(zonaB.at(0), "1°B", zonaA.at(7), "8°A"),
+    armarCruce(zonaA.at(3), "4°A", zonaB.at(4), "5°B"),
+    armarCruce(zonaA.at(1), "2°A", zonaB.at(6), "7°B"),
+    armarCruce(zonaB.at(2), "3°B", zonaA.at(5), "6°A")
+  ];
+}
+function renderLlavesEnPosiciones(partidosFase, datosPos) {
+  const bloque = document.getElementById("bloque-llaves");
+  const cont = document.getElementById("contenedor-llaves");
+  const nombreFase = faseActual === "apertura" ? "APERTURA 2026" : "CLAUSURA 2026";
+
+  const fechasJugadas = new Set();
+  partidosFase.forEach(p => {
+    if (p.rondaCalculada?.startsWith("Fecha ") && p.estado !== "STATUS_SCHEDULED") {
+      const n = parseInt(p.rondaCalculada.replace("Fecha ", ""), 10);
+      if (!isNaN(n)) fechasJugadas.add(n);
+    }
+  });
+  const maxFechaJugada = fechasJugadas.size > 0 ? Math.max(...fechasJugadas) : 0;
+
+  let octavos = partidosFase.filter(p => p.rondaCalculada === "Octavos de Final");
+  let cuartos = partidosFase.filter(p => p.rondaCalculada === "Cuartos de Final");
+  let semis = partidosFase.filter(p => p.rondaCalculada === "Semifinal");
+  let finalArr = partidosFase.filter(p => p.rondaCalculada === "Final");
+
+  if (maxFechaJugada < 14 && octavos.length === 0) {
+    bloque.style.display = "none";
+    return;
+  }
+
+  let esProyeccion = false;
+  if (octavos.length === 0) {
+    octavos = generarOctavosProyectados(datosPos);
+    esProyeccion = true;
+  }
+
+  if (octavos.length === 0) {
+    bloque.style.display = "none";
+    return;
+  }
+
+  bloque.style.display = "block";
+  document.getElementById("titulo-playoffs").textContent = esProyeccion
+    ? `PROYECCIÓN DE PLAYOFFS (A FALTA DE ${Math.max(0, 16 - maxFechaJugada)} FECHAS) - ${nombreFase}`
+    : `CUADRO DE PLAYOFFS - ${nombreFase}`;
+
+  const ordenados = ordenarCrucesPorArbol(octavos, cuartos, semis, finalArr);
+
+  const cuartosSlots = Array.from({ length: 4 }, (_, i) => ordenados.cuartos.at(i) || null);
+  const semisSlots = Array.from({ length: 2 }, (_, i) => ordenados.semis.at(i) || null);
+  const finalSlot = [ordenados.finalArr.at(0) || null];
+
+  cont.innerHTML = `
+    <div class="bracket-grid">
+      <div class="bracket-col">
+        <div class="bracket-col-titulo">Octavos de Final</div>
+        ${ordenados.octavos.map(p => renderTarjetaLlave(p)).join("")}
+      </div>
+      <div class="bracket-col">
+        <div class="bracket-col-titulo">Cuartos de Final</div>
+        ${cuartosSlots.map(p => renderTarjetaLlave(p)).join("")}
+      </div>
+      <div class="bracket-col">
+        <div class="bracket-col-titulo">Semifinales</div>
+        ${semisSlots.map(p => renderTarjetaLlave(p)).join("")}
+      </div>
+      <div class="bracket-col">
+        <div class="bracket-col-titulo">🏆 Final</div>
+        ${finalSlot.map(p => renderTarjetaLlave(p, true)).join("")}
+      </div>
+    </div>
+  `;
+}
 
 function renderPosiciones(datos) {
   const cont = document.getElementById("contenedor-tablas");
@@ -204,7 +400,7 @@ function renderPosiciones(datos) {
             return `
               <tr>
                 <td>${idx + 1}</td>
-                <td class="nom-eq"><img src="${eq.logos?.[0]?.href || ''}" alt=""> ${eq.displayName}</td>
+                <td class="nom-eq"><img src="${eq.logos?.at(0)?.href || ''}" alt=""> ${eq.displayName}</td>
                 <td style="font-weight:bold; color:#10b981;">${stats.points || 0}</td>
                 <td>${stats.gamesPlayed || 0}</td>
                 <td>${stats.wins || 0}</td>
