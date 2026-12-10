@@ -2,6 +2,8 @@ let todosLosPartidosCache = [];
 let posAperturaCache = null;
 let posClausuraCache = null;
 let faseActual = "clausura";
+let fechasDisponibles = [];
+let fechaSeleccionada = "";
 
 async function cargarTodo() {
   const antiCache = `?v=${Date.now()}`;
@@ -29,7 +31,7 @@ async function cargarTodo() {
     });
 
     todosLosPartidosCache = Array.from(mapaPartidos.values()).sort((a, b) => {
-      return (b.fecha || "").localeCompare(a.fecha || "");
+      return (a.fecha || "").localeCompare(b.fecha || "");
     });
 
     try {
@@ -48,6 +50,18 @@ async function cargarTodo() {
   }
 }
 
+function obtenerEtiquetaFecha(p) {
+  if (p.jornada && Number(p.jornada) > 0) {
+    return `Fecha ${p.jornada}`;
+  }
+  if (p.fecha) {
+    const d = new Date(p.fecha);
+    const dia = d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" });
+    return `Jornada (${dia})`;
+  }
+  return "Sin fecha";
+}
+
 function seleccionarFase(fase, btn) {
   faseActual = fase;
   document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
@@ -55,17 +69,59 @@ function seleccionarFase(fase, btn) {
 
   const nombreFase = fase === "apertura" ? "Torneo Apertura 2026" : "Torneo Clausura 2026";
   document.getElementById("titulo-torneo-activo").textContent = `Primera División - ${nombreFase}`;
-  document.getElementById("titulo-lista-partidos").textContent = `PARTIDOS - ${nombreFase.toUpperCase()}`;
 
   actualizarVistaPorFase();
 }
 
 function actualizarVistaPorFase() {
-  const filtrados = todosLosPartidosCache.filter(p => p.fase === faseActual);
-  renderPartidos(filtrados, "lista-partidos");
+  const partidosFase = todosLosPartidosCache.filter(p => p.fase === faseActual);
+
+  // Armar lista única de fechas respetando el orden cronológico
+  const setFechas = new Set();
+  partidosFase.forEach(p => setFechas.add(obtenerEtiquetaFecha(p)));
+  fechasDisponibles = Array.from(setFechas);
+
+  const select = document.getElementById("selector-fecha");
+  if (fechasDisponibles.length === 0) {
+    select.innerHTML = `<option value="">Sin fechas cargadas</option>`;
+    fechaSeleccionada = "";
+  } else {
+    select.innerHTML = fechasDisponibles.map(f => `<option value="${f}">${f}</option>`).join("");
+    // Seleccionar la última fecha disponible por defecto
+    fechaSeleccionada = fechasDisponibles[fechasDisponibles.length - 1];
+    select.value = fechaSeleccionada;
+  }
+
+  renderPartidosDeFechaSeleccionada();
 
   const tablaAUsar = faseActual === "apertura" ? posAperturaCache : posClausuraCache;
   renderPosiciones(tablaAUsar);
+}
+
+function seleccionarFechaManual(valor) {
+  fechaSeleccionada = valor;
+  renderPartidosDeFechaSeleccionada();
+}
+
+function cambiarFechaRelativa(delta) {
+  if (fechasDisponibles.length === 0) return;
+  const idxActual = fechasDisponibles.indexOf(fechaSeleccionada);
+  const nuevoIdx = idxActual + delta;
+  if (nuevoIdx >= 0 && nuevoIdx < fechasDisponibles.length) {
+    fechaSeleccionada = fechasDisponibles[nuevoIdx];
+    document.getElementById("selector-fecha").value = fechaSeleccionada;
+    renderPartidosDeFechaSeleccionada();
+  }
+}
+
+function renderPartidosDeFechaSeleccionada() {
+  const nombreFase = faseActual === "apertura" ? "APERTURA 2026" : "CLAUSURA 2026";
+  document.getElementById("titulo-lista-partidos").textContent = `${nombreFase} · ${fechaSeleccionada.toUpperCase()}`;
+
+  const filtrados = todosLosPartidosCache.filter(
+    p => p.fase === faseActual && obtenerEtiquetaFecha(p) === fechaSeleccionada
+  );
+  renderPartidos(filtrados, "lista-partidos");
 }
 
 function formatearFechaEstado(p) {
@@ -89,7 +145,7 @@ function formatearFechaEstado(p) {
 function renderPartidos(partidos, contenedorId) {
   const cont = document.getElementById(contenedorId);
   if (!partidos || partidos.length === 0) {
-    cont.innerHTML = `<div style="padding:15px; text-align:center;">No hay partidos cargados para este torneo aún.</div>`;
+    cont.innerHTML = `<div style="padding:15px; text-align:center;">No hay partidos para esta fecha.</div>`;
     return;
   }
 
@@ -167,5 +223,6 @@ function forzarActualizacion() {
 }
 
 cargarTodo();
+
 
 
