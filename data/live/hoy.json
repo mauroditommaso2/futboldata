@@ -1,0 +1,25 @@
+{
+  "actualizado": "2026-12-10 14:03:52",
+  "partidos": [
+    {
+      "id": "401938808",
+      "fecha": "2026-12-12T22:00Z",
+      "torneo": "clausura---final",
+      "estadio": "Estadio Único Diego Armando Maradona",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "Scheduled",
+      "local": {
+        "nombre": "Rosario Central",
+        "abreviatura": "ROS",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "River Plate",
+        "abreviatura": "RIV",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/16.png",
+        "goles": "0"
+      }
+    }
+  ]
+}
