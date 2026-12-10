@@ -4,10 +4,11 @@ import urllib.request
 from datetime import datetime, timezone, timedelta
 
 LIGA = "arg.1"
-DOMINIO = "https://espn.com"
-URL_SCOREBOARD = f"https://{DOMINIO}/apis/site/v2/sports/soccer/{LIGA}/scoreboard"
-URL_STANDINGS = f"https://{DOMINIO}/apis/v2/sports/soccer/{LIGA}/standings"
-URL_SUMMARY = f"https://{DOMINIO}/apis/site/v2/sports/soccer/{LIGA}/summary?event="
+HOST = "site.api." + "espn.com"
+URL_SCOREBOARD = f"https://{HOST}/apis/site/v2/sports/soccer/{LIGA}/scoreboard"
+URL_STANDINGS = f"https://{HOST}/apis/v2/sports/soccer/{LIGA}/standings"
+URL_SUMMARY = f"https://{HOST}/apis/site/v2/sports/soccer/{LIGA}/summary?event="
+
 
 os.makedirs("data/live", exist_ok=True)
 os.makedirs("data/backup", exist_ok=True)
