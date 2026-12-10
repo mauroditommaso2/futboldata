@@ -1,22 +1,34 @@
-let datosBackup = { partidos: {} };
-
 async function cargarTodo() {
   const antiCache = `?v=${Date.now()}`;
   try {
-    // 1. Cargar partidos de hoy
+    // 1. Cargar partidos actuales (hoy / próximos)
     const resHoy = await fetch(`data/live/hoy.json${antiCache}`);
     const dataHoy = await resHoy.json();
     document.getElementById("ultima-act").textContent = `Act: ${dataHoy.actualizado}`;
-    renderPartidos(dataHoy.partidos, "lista-partidos");
 
-    // 2. Cargar backup histórico
-    const resBackup = await fetch(`data/backup/partidos_2026.json${antiCache}`);
-    datosBackup = await resBackup.json();
-    const listaHistorica = Object.values(datosBackup.partidos || {}).sort((a, b) => b.fecha.localeCompare(a.fecha));
-    document.getElementById("resumen-backup").textContent = `Partidos guardados en el respaldo 2026: ${listaHistorica.length}`;
-    renderPartidos(listaHistorica, "lista-backup", true);
+    // 2. Cargar partidos ya jugados guardados en el respaldo 2026
+    let partidosHistoricos = [];
+    try {
+      const resBackup = await fetch(`data/backup/partidos_2026.json${antiCache}`);
+      const dataBackup = await resBackup.json();
+      partidosHistoricos = Object.values(dataBackup.partidos || {});
+    } catch (err) {
+      console.warn("Aún no hay archivo de respaldo cargado.");
+    }
 
-    // 3. Cargar posiciones
+    // 3. Unir ambos sin duplicar por ID y ordenar del más reciente al más antiguo
+    const mapaPartidos = new Map();
+    [...(dataHoy.partidos || []), ...partidosHistoricos].forEach(p => {
+      mapaPartidos.set(p.id, p);
+    });
+
+    const todosLosPartidos = Array.from(mapaPartidos.values()).sort((a, b) => {
+      return (b.fecha || "").localeCompare(a.fecha || "");
+    });
+
+    renderPartidos(todosLosPartidos, "lista-partidos");
+
+    // 4. Cargar posiciones
     const resPos = await fetch(`data/live/posiciones.json${antiCache}`);
     const dataPos = await resPos.json();
     renderPosiciones(dataPos.datos);
@@ -25,7 +37,25 @@ async function cargarTodo() {
   }
 }
 
-function renderPartidos(partidos, contenedorId, esBackup = false) {
+function formatearFechaEstado(p) {
+  const fechaObj = p.fecha ? new Date(p.fecha) : null;
+  const diaMes = fechaObj
+    ? fechaObj.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" })
+    : "";
+
+  if (p.estado === "STATUS_FULL_TIME") {
+    return `${diaMes} · Final`;
+  }
+  if (p.estado === "STATUS_IN_PROGRESS") {
+    return `🔴 ${p.detalle_estado || "En vivo"}`;
+  }
+  const hora = fechaObj
+    ? fechaObj.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Argentina/Buenos_Aires" })
+    : "";
+  return `${diaMes} · ${hora}hs`;
+}
+
+function renderPartidos(partidos, contenedorId) {
   const cont = document.getElementById(contenedorId);
   if (!partidos || partidos.length === 0) {
     cont.innerHTML = `<div style="padding:15px; text-align:center;">No hay partidos para mostrar.</div>`;
@@ -33,19 +63,16 @@ function renderPartidos(partidos, contenedorId, esBackup = false) {
   }
 
   cont.innerHTML = partidos.map(p => {
-    const tieneStats = datosBackup.partidos && datosBackup.partidos[p.id] && datosBackup.partidos[p.id].jugadores?.length > 0;
     const claseEstado = p.estado === "STATUS_IN_PROGRESS" ? "vivo" : (p.estado === "STATUS_FULL_TIME" ? "fin" : "");
-    const fechaCorta = p.fecha ? p.fecha.slice(5, 10).split("-").reverse().join("/") : "";
+    const esProgramado = p.estado === "STATUS_SCHEDULED";
+    const marcadorTexto = esProgramado ? "vs" : `${p.local.goles} - ${p.visitante.goles}`;
 
     return `
       <div class="partido-fila">
-        <div class="estado ${claseEstado}">${esBackup ? fechaCorta : p.detalle_estado}</div>
+        <div class="estado ${claseEstado}">${formatearFechaEstado(p)}</div>
         <div class="equipo local">${p.local.nombre} <img src="${p.local.escudo}" alt=""></div>
-        <div class="marcador">${p.local.goles} - ${p.visitante.goles}</div>
+        <div class="marcador">${marcadorTexto}</div>
         <div class="equipo visitante"><img src="${p.visitante.escudo}" alt=""> ${p.visitante.nombre}</div>
-        <div style="text-align:right;">
-          ${tieneStats ? `<button class="btn-stats" onclick="verStats('${p.id}')">📊 Stats</button>` : ""}
-        </div>
       </div>
     `;
   }).join("");
@@ -55,14 +82,20 @@ function renderPosiciones(datos) {
   const cont = document.getElementById("contenedor-tablas");
   const grupos = datos?.children || [];
   if (grupos.length === 0) {
-    cont.innerHTML = `<div style="padding:15px; background:#1c1c1c;">Tabla de posiciones no disponible aún.</div>`;
+    cont.innerHTML = `<div style="padding:15px; background:#11151c; border:1px solid #1e242d;">Tabla de posiciones no disponible aún.</div>`;
     return;
   }
 
   cont.innerHTML = grupos.map(grupo => {
-    const filas = grupo.standings?.entries || [];
+    const filas = [...(grupo.standings?.entries || [])].sort((a, b) => {
+      const getStat = (item, name) => Number((item.stats || []).find(s => s.name === name)?.value || 0);
+      const ptsDiff = getStat(b, "points") - getStat(a, "points");
+      if (ptsDiff !== 0) return ptsDiff;
+      return getStat(b, "pointDifferential") - getStat(a, "pointDifferential");
+    });
+
     return `
-      <div class="titulo-seccion" style="margin-top:10px;">${grupo.name || "Tabla General"}</div>
+      <div class="titulo-seccion">${grupo.name || "Tabla General"}</div>
       <table>
         <thead>
           <tr><th>#</th><th style="text-align:left;">Equipo</th><th>Pts</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th></tr>
@@ -76,7 +109,7 @@ function renderPosiciones(datos) {
               <tr>
                 <td>${idx + 1}</td>
                 <td class="nom-eq"><img src="${eq.logos?.[0]?.href || ''}" alt=""> ${eq.displayName}</td>
-                <td style="font-weight:bold; color:#4caf50;">${stats.points || 0}</td>
+                <td style="font-weight:bold; color:#10b981;">${stats.points || 0}</td>
                 <td>${stats.gamesPlayed || 0}</td>
                 <td>${stats.wins || 0}</td>
                 <td>${stats.ties || 0}</td>
@@ -91,61 +124,16 @@ function renderPosiciones(datos) {
   }).join("");
 }
 
-function verStats(eventId) {
-  const partido = datosBackup.partidos[eventId];
-  if (!partido) return;
-
-  document.getElementById("modal-titulo").textContent = `${partido.local.nombre} ${partido.local.goles} - ${partido.visitante.goles} ${partido.visitante.nombre}`;
-  const jugadores = partido.jugadores || [];
-
-  document.getElementById("modal-cuerpo").innerHTML = `
-    <table>
-      <thead>
-        <tr>
-          <th style="text-align:left;">Jugador</th>
-          <th>Eq</th>
-          <th>G</th>
-          <th>A</th>
-          <th>Tiros</th>
-          <th>Al Arco</th>
-          <th>Pases</th>
-          <th>Faltas</th>
-          <th>TA</th>
-          <th>TR</th>
-          <th>Ataj</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${jugadores.map(j => `
-          <tr>
-            <td style="text-align:left; font-weight:bold;">${j.jugador} <span style="color:#888; font-size:10px;">(${j.posicion})</span></td>
-            <td>${j.equipo.slice(0, 3).toUpperCase()}</td>
-            <td style="color:#4caf50; font-weight:bold;">${j.goles}</td>
-            <td>${j.asistencias}</td>
-            <td>${j.tiros_totales}</td>
-            <td>${j.tiros_al_arco}</td>
-            <td>${j.pases_precisos}/${j.pases}</td>
-            <td>${j.faltas_cometidas}</td>
-            <td style="color:#ffeb3b;">${j.amarillas}</td>
-            <td style="color:#ff5252;">${j.rojas}</td>
-            <td>${j.atajadas}</td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>
-  `;
-  document.getElementById("modal-stats").classList.remove("oculto");
-}
-
-function cerrarModal(e) {
-  if (e.target.id === "modal-stats") e.target.classList.add("oculto");
-}
-
-function cambiarTab(tab, btn) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+function cambiarVista(vista, btn) {
+  document.querySelectorAll(".sub-tab").forEach(t => t.classList.remove("active"));
   document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
   btn.classList.add("active");
-  document.getElementById(`vista-${tab}`).classList.add("active");
+  document.getElementById(`vista-${vista}`).classList.add("active");
+}
+
+function seleccionarTorneo(codigo, btn) {
+  document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
 }
 
 function forzarActualizacion() {
