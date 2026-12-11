@@ -155,7 +155,7 @@ def extraer_estadisticas_completas(summary_data):
     return equipos_stats, jugadores_stats
 
 
-def procesar_eventos(eventos, backup, partidos_lista=None):
+def procesar_eventos(eventos, backup, partidos_lista=None, url_summary_base=None):
     nuevos = 0
     for ev in eventos:
         event_id = ev.get("id")
@@ -200,13 +200,12 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
         if partidos_lista is not None:
             partidos_lista.append(partido_resumen)
 
-        # Blindaje histórico: si el partido ya está guardado con stats completas, NUNCA lo pisamos ni lo borramos
         existente = backup["partidos"].get(event_id, {})
-        ya_tiene_stats = len(existente.get("jugadores", [])) > 0 and "stats_equipos" in existente
+        ya_tiene_stats = "jugadores" in existente and "stats_equipos" in existente and len(existente.get("jugadores", [])) > 0
 
         if estado_tipo == "STATUS_FULL_TIME" and not ya_tiene_stats:
             try:
-                summary = obtener_json(f"{URL_SUMMARY}{event_id}")
+                summary = obtener_json(f"{url_summary_base or URL_SUMMARY}{event_id}")
                 eq_stats, jug_stats = extraer_estadisticas_completas(summary)
                 partido_resumen["stats_equipos"] = eq_stats
                 partido_resumen["jugadores"] = jug_stats
@@ -218,7 +217,6 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
                 if not existente:
                     backup["partidos"][event_id] = partido_resumen
         elif ya_tiene_stats:
-            # Conservamos intacto el registro histórico con todas sus estadísticas
             continue
         else:
             backup["partidos"][event_id] = partido_resumen
@@ -335,7 +333,7 @@ def main():
             except Exception as e:
                 print(f"Aviso Copa LPF 2024: {e}")
 
-       # Descargar Copa Argentina completa (vía scoreboard anual + calendario de equipos argentinos)
+       # Descargar Copa Argentina completa recorriendo cada ronda (seasontype 1 a 10)
     try:
         ruta_copa = f"data/backup/copa_argentina_{anio_actual}.json"
         backup_copa = cargar_backup(ruta_copa)
@@ -352,54 +350,19 @@ def main():
 
         if slug_valido:
             url_copa_sb = f"https://{HOST}/apis/site/v2/sports/soccer/{slug_valido}/scoreboard"
-            # 1. Intentar traer el año completo con limit=1000
-            try:
-                sb_anual = obtener_json(f"{url_copa_sb}?dates={anio_actual}0101-{anio_actual}1231&limit=1000")
-                evs_anual = sb_anual.get("events", [])
-                for ev in evs_anual:
-                    ev["competicion_custom"] = "Copa Argentina"
-                procesar_eventos(evs_anual, backup_copa)
-            except Exception:
-                pass
+            url_copa_sum = f"https://{HOST}/apis/site/v2/sports/soccer/{slug_valido}/summary?event="
+            nuevos_copa = 0
 
-            # 2. Rescatar todas las rondas anteriores desde el schedule de los 30 equipos de Primera División
-            try:
-                teams_data = obtener_json(f"https://{HOST}/apis/site/v2/sports/soccer/arg.1/teams?limit=50")
-                equipos_arg = teams_data.get("sports", [{}])[0].get("leagues", [{}])[0].get("teams", [])
-                ids_copa = set(backup_copa["partidos"].keys())
-
-                for t_item in equipos_arg:
-                    tid = t_item.get("team", {}).get("id")
-                    if not tid:
-                        continue
-                    try:
-                        sched = obtener_json(f"https://{HOST}/apis/site/v2/sports/soccer/arg.1/teams/{tid}/schedule?season={anio_actual}")
-                        for ev in sched.get("events", []):
-                            liga_ev = ev.get("league", {}).get("slug", "") or ev.get("season", {}).get("slug", "")
-                            nombre_liga = (ev.get("league", {}).get("name", "") or "").lower()
-                            if "copa" in liga_ev.lower() or "copa argentina" in nombre_liga:
-                                eid = ev.get("id")
-                                if eid and eid not in ids_copa:
-                                    # Consultar el evento completo en el scoreboard de Copa Argentina
-                                    ev_full = obtener_json(f"https://{HOST}/apis/site/v2/sports/soccer/{slug_valido}/summary?event={eid}")
-                                    header_ev = ev_full.get("header", {})
-                                    comp = header_ev.get("competitions", [{}])[0]
-                                    if comp:
-                                        ev_armado = {
-                                            "id": eid,
-                                            "date": comp.get("date", ev.get("date", "")),
-                                            "status": comp.get("status", ev.get("status", {})),
-                                            "season": header_ev.get("season", {}),
-                                            "competitions": [comp],
-                                            "competicion_custom": "Copa Argentina"
-                                        }
-                                        procesar_eventos([ev_armado], backup_copa)
-                                        ids_copa.add(eid)
-                                        time.sleep(0.15)
-                    except Exception:
-                        continue
-            except Exception as e_sched:
-                print(f"Aviso schedule equipos Copa Argentina: {e_sched}")
+            for st in range(1, 12):
+                try:
+                    sb_ronda = obtener_json(f"{url_copa_sb}?season={anio_actual}&seasontype={st}&limit=100")
+                    evs = sb_ronda.get("events", [])
+                    for ev in evs:
+                        ev["competicion_custom"] = "Copa Argentina"
+                    nuevos_copa += procesar_eventos(evs, backup_copa, None, url_copa_sum)
+                    time.sleep(0.15)
+                except Exception:
+                    continue
 
             backup_copa["ultima_actualizacion"] = ahora_arg
             guardar_json(ruta_copa, backup_copa)
