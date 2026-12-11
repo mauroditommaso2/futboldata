@@ -461,7 +461,7 @@ function renderLlavesEnPosiciones(partidosFase, datosPos) {
   let semis = partidosFase.filter(p => p.rondaCalculada === "Semifinal");
   let finalArr = partidosFase.filter(p => p.rondaCalculada === "Final");
 
-  if (maxFechaJugada < 14 && octavos.length === 0) {
+    if (faseActual !== "copa_argentina" && maxFechaJugada < 14 && octavos.length === 0) {
     bloque.style.display = "none";
     return;
   }
@@ -472,7 +472,7 @@ function renderLlavesEnPosiciones(partidosFase, datosPos) {
     esProyeccion = true;
   }
 
-  if (octavos.length === 0) {
+   if (faseActual !== "copa_argentina" && octavos.length === 0) {
     bloque.style.display = "none";
     return;
   }
