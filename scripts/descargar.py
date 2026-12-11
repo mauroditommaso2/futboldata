@@ -197,7 +197,7 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
 
         # Blindaje histórico: si el partido ya está guardado con stats completas, NUNCA lo pisamos ni lo borramos
         existente = backup["partidos"].get(event_id, {})
-       ya_tiene_stats = len(existente.get("jugadores", [])) > 0 and "stats_equipos" in existente
+        ya_tiene_stats = len(existente.get("jugadores", [])) > 0 and "stats_equipos" in existente
 
         if estado_tipo == "STATUS_FULL_TIME" and not ya_tiene_stats:
             try:
