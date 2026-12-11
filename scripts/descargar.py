@@ -210,20 +210,33 @@ def main():
 
     historico_promedios = {}
     for anio_prev in range(anio_actual - 2, anio_actual):
-        historico_promedios[str(anio_prev)] = []
-        for st in range(1, 5):
+        anio_str_prev = str(anio_prev)
+        historico_promedios[anio_str_prev] = []
+        # Buscar en todos los seasontype posibles (1 a 10) de Primera División
+        for st in range(1, 11):
             try:
                 pos_hist = obtener_json(f"{URL_STANDINGS}?season={anio_prev}&seasontype={st}")
                 if pos_hist.get("children"):
-                    historico_promedios[str(anio_prev)].append(pos_hist)
+                    historico_promedios[anio_str_prev].append(pos_hist)
             except Exception:
                 continue
+
+        # Si el año es 2024, sumar también la Copa de la Liga (14 fechas) que contaba para los promedios
+        if anio_prev == 2024:
+            url_copa_lpf = f"https://{HOST}/apis/v2/sports/soccer/arg.copa_lpf/standings?season=2024"
+            try:
+                pos_lpf = obtener_json(url_copa_lpf)
+                if pos_lpf.get("children"):
+                    historico_promedios[anio_str_prev].append(pos_lpf)
+            except Exception as e:
+                print(f"Aviso Copa LPF 2024: {e}")
 
     guardar_json("data/live/historico_promedios.json", {
         "actualizado": ahora_arg,
         "anio_base": anio_actual,
         "temporadas": historico_promedios
     })
+
 
     campeones_copas = detectar_campeones_copas(anio_actual)
     guardar_json("data/live/campeones_copas.json", {
