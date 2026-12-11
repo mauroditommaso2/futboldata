@@ -2,6 +2,8 @@ let todosLosPartidosCache = [];
 let posAperturaCache = null;
 let posClausuraCache = null;
 let historicoPromediosCache = null;
+let campeonesCopasCache = {};
+let anioActivo = new Date().getFullYear();
 let faseActual = "clausura";
 let fechasDisponibles = [];
 let fechaSeleccionada = "";
@@ -11,11 +13,17 @@ async function cargarTodo() {
   try {
     const resHoy = await fetch(`data/live/hoy.json${antiCache}`);
     const dataHoy = await resHoy.json();
+    anioActivo = dataHoy.anio || new Date().getFullYear();
     document.getElementById("ultima-act").textContent = `Act: ${dataHoy.actualizado}`;
+
+    // Actualizar automáticamente los años en el menú lateral
+    document.querySelectorAll(".menu-item.sub-item").forEach(btn => {
+      btn.textContent = btn.textContent.replace(/202\d/g, anioActivo);
+    });
 
     let partidosHistoricos = [];
     try {
-      const resBackup = await fetch(`data/backup/partidos_2026.json${antiCache}`);
+      const resBackup = await fetch(`data/backup/partidos_${anioActivo}.json${antiCache}`);
       const dataBackup = await resBackup.json();
       partidosHistoricos = Object.values(dataBackup.partidos || {});
     } catch (err) {
@@ -53,6 +61,10 @@ async function cargarTodo() {
       historicoPromediosCache = (await resProm.json()).temporadas;
     } catch (e) {}
 
+    try {
+      const resCopas = await fetch(`data/live/campeones_copas.json${antiCache}`);
+      campeonesCopasCache = (await resCopas.json()).campeones || {};
+    } catch (e) {}
 
     actualizarVistaPorFase();
   } catch (e) {
@@ -85,7 +97,7 @@ function seleccionarFase(fase, btn) {
   const subTabs = document.getElementById("barra-sub-tabs");
 
   if (fase === "anual") {
-    document.getElementById("titulo-torneo-activo").textContent = "Primera División - Tabla Anual 2026";
+    document.getElementById("titulo-torneo-activo").textContent = `Primera División - Tabla Anual ${anioActivo}`;
     subTabs.style.display = "none";
     document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
     document.getElementById("vista-anual").classList.add("active");
@@ -94,7 +106,7 @@ function seleccionarFase(fase, btn) {
   }
 
   if (fase === "promedios") {
-    document.getElementById("titulo-torneo-activo").textContent = "Primera División - Tabla de Promedios 2026";
+    document.getElementById("titulo-torneo-activo").textContent = `Primera División - Tabla de Promedios ${anioActivo}`;
     subTabs.style.display = "none";
     document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
     document.getElementById("vista-promedios").classList.add("active");
@@ -102,12 +114,10 @@ function seleccionarFase(fase, btn) {
     return;
   }
 
-
   subTabs.style.display = "flex";
-  const nombreFase = fase === "apertura" ? "Torneo Apertura 2026" : "Torneo Clausura 2026";
+  const nombreFase = fase === "apertura" ? `Torneo Apertura ${anioActivo}` : `Torneo Clausura ${anioActivo}`;
   document.getElementById("titulo-torneo-activo").textContent = `Primera División - ${nombreFase}`;
 
-  // Volver a la vista activa que estuviera seleccionada en las pestañas
   const tabActiva = document.querySelector(".sub-tab.active");
   const vistaDestino = tabActiva && tabActiva.textContent.trim() === "Posiciones" ? "posiciones" : "partidos";
   document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
@@ -115,8 +125,6 @@ function seleccionarFase(fase, btn) {
 
   actualizarVistaPorFase();
 }
-
-
 function actualizarVistaPorFase() {
   const partidosFase = todosLosPartidosCache.filter(p => p.fase === faseActual);
 
@@ -158,7 +166,7 @@ function cambiarFechaRelativa(delta) {
 }
 
 function renderPartidosDeFechaSeleccionada() {
-  const nombreFase = faseActual === "apertura" ? "APERTURA 2026" : "CLAUSURA 2026";
+  const nombreFase = faseActual === "apertura" ? `APERTURA ${anioActivo}` : `CLAUSURA ${anioActivo}`;
   document.getElementById("titulo-lista-partidos").textContent = `${nombreFase} · ${fechaSeleccionada.toUpperCase()}`;
 
   const filtrados = todosLosPartidosCache.filter(
@@ -207,6 +215,7 @@ function renderPartidos(partidos, contenedorId) {
     `;
   }).join("");
 }
+
 function ordenarCrucesPorArbol(octavos, cuartos, semis, finalArr) {
   const buscarPartidoDeEquipos = (lista, eq1, eq2) => {
     return lista.find(p =>
@@ -341,7 +350,7 @@ function generarOctavosProyectados(datosPos) {
 function renderLlavesEnPosiciones(partidosFase, datosPos) {
   const bloque = document.getElementById("bloque-llaves");
   const cont = document.getElementById("contenedor-llaves");
-  const nombreFase = faseActual === "apertura" ? "APERTURA 2026" : "CLAUSURA 2026";
+  const nombreFase = faseActual === "apertura" ? `APERTURA ${anioActivo}` : `CLAUSURA ${anioActivo}`;
 
   const fechasJugadas = new Set();
   partidosFase.forEach(p => {
@@ -382,7 +391,7 @@ function renderLlavesEnPosiciones(partidosFase, datosPos) {
 
   const cuartosSlots = Array.from({ length: 4 }, (_, i) => ordenados.cuartos.at(i) || null);
   const semisSlots = Array.from({ length: 2 }, (_, i) => ordenados.semis.at(i) || null);
-  const finalSlot = [ordenados.finalArr.at(0) || null];
+  const finalSlot = new Array(ordenados.finalArr.at(0) || null);
 
   cont.innerHTML = `
     <div class="bracket-grid">
@@ -408,15 +417,15 @@ function renderLlavesEnPosiciones(partidosFase, datosPos) {
 
 function renderPosiciones(datos) {
   const cont = document.getElementById("contenedor-tablas");
-  const grupos = datos?.children || [];
+  const grupos = datos?.children || new Array();
   if (grupos.length === 0) {
     cont.innerHTML = `<div style="padding:15px; background:#11151c; border:1px solid #1e242d;">Tabla de posiciones no disponible para esta fase.</div>`;
     return;
   }
 
   cont.innerHTML = grupos.map(grupo => {
-    const filas = [...(grupo.standings?.entries || [])].sort((a, b) => {
-      const getStat = (item, name) => Number((item.stats || []).find(s => s.name === name)?.value || 0);
+    const filas = Array.from(grupo.standings?.entries || new Array()).sort((a, b) => {
+      const getStat = (item, name) => Number((item.stats || new Array()).find(s => s.name === name)?.value || 0);
       const ptsDiff = getStat(b, "points") - getStat(a, "points");
       if (ptsDiff !== 0) return ptsDiff;
       return getStat(b, "pointDifferential") - getStat(a, "pointDifferential");
@@ -432,7 +441,7 @@ function renderPosiciones(datos) {
           ${filas.map((item, idx) => {
             const eq = item.team;
             const stats = {};
-            (item.stats || []).forEach(s => stats[s.name] = s.displayValue);
+            (item.stats || new Array()).forEach(s => stats[s.name] = s.displayValue);
             return `
               <tr>
                 <td>${idx + 1}</td>
@@ -452,30 +461,32 @@ function renderPosiciones(datos) {
   }).join("");
 }
 
-function cambiarVista(vista, btn) {
-  document.querySelectorAll(".sub-tab").forEach(t => t.classList.remove("active"));
-  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById(`vista-${vista}`).classList.add("active");
+function obtenerCampeonDeTorneo(fase) {
+  const finalPartido = todosLosPartidosCache.find(
+    p => p.fase === fase && p.rondaCalculada === "Final" && p.estado === "STATUS_FULL_TIME"
+  );
+  if (!finalPartido) return null;
+
+  const gL = Number(finalPartido.local.goles || 0);
+  const gV = Number(finalPartido.visitante.goles || 0);
+  const det = (finalPartido.detalle_estado || "").toLowerCase();
+
+  if (gL > gV) return finalPartido.local.nombre;
+  if (gV > gL) return finalPartido.visitante.nombre;
+  if (det.includes(finalPartido.local.abreviatura?.toLowerCase() || "___")) return finalPartido.local.nombre;
+  if (det.includes(finalPartido.visitante.abreviatura?.toLowerCase() || "___")) return finalPartido.visitante.nombre;
+  return null;
 }
-
-function forzarActualizacion() {
-  cargarTodo();
-}
-
-cargarTodo();
-
 function renderTablaAnual() {
   const cont = document.getElementById("contenedor-tabla-anual");
   const acumulados = new Map();
 
   const sumarTorneo = (datosPos) => {
-    const grupos = datosPos?.children || [];
-    grupos.forEach(grupo => {
-      (grupo.standings?.entries || []).forEach(item => {
+    (datosPos?.children || new Array()).forEach(grupo => {
+      (grupo.standings?.entries || new Array()).forEach(item => {
         const eq = item.team;
         const id = eq.id || eq.displayName;
-        const getNum = (name) => Number((item.stats || []).find(s => s.name === name)?.value || 0);
+        const getNum = (name) => Number((item.stats || new Array()).find(s => s.name === name)?.value || 0);
 
         if (!acumulados.has(id)) {
           acumulados.set(id, {
@@ -511,8 +522,29 @@ function renderTablaAnual() {
     return;
   }
 
+  const directos = new Map();
+  Object.entries(campeonesCopasCache).forEach(([eq, motivo]) => directos.set(eq.toLowerCase(), motivo));
+
+  const campApertura = obtenerCampeonDeTorneo("apertura");
+  if (campApertura) directos.set(campApertura.toLowerCase(), "Camp. Apertura");
+
+  const campClausura = obtenerCampeonDeTorneo("clausura");
+  if (campClausura) directos.set(campClausura.toLowerCase(), "Camp. Clausura");
+
+  const buscarMotivoDirecto = (nombreEquipo) => {
+    const nom = nombreEquipo.toLowerCase();
+    for (const [clave, motivo] of directos.entries()) {
+      if (nom.includes(clave) || clave.includes(nom)) return motivo;
+    }
+    return null;
+  };
+
+  let cuposLibAnual = 3;
+  let cuposSudAnual = 6;
+  const anioCopa = anioActivo + 1;
+
   cont.innerHTML = `
-    <div class="titulo-seccion">TABLA GENERAL ANUAL 2026 (APERTURA + CLAUSURA)</div>
+    <div class="titulo-seccion">TABLA GENERAL ANUAL ${anioActivo} (CLASIFICACIÓN COPAS ${anioCopa})</div>
     <table>
       <thead>
         <tr>
@@ -523,18 +555,29 @@ function renderTablaAnual() {
           <th>G</th>
           <th>E</th>
           <th>P</th>
-          <th>GF</th>
-          <th>GC</th>
           <th>DG</th>
+          <th style="text-align:left;">Clasificación ${anioCopa}</th>
         </tr>
       </thead>
       <tbody>
         ${listaAnual.map((eq, idx) => {
           const pos = idx + 1;
-          // Indicador sutil en el borde izquierdo: verde para Libertadores (1-3) y celeste/ámbar para Sudamericana (4-9)
+          const motivoDirecto = buscarMotivoDirecto(eq.nombre);
           let bordeCopa = "";
-          if (pos <= 3) bordeCopa = "border-left: 3px solid #10b981;";
-          else if (pos <= 9) bordeCopa = "border-left: 3px solid #38bdf8;";
+          let etiquetaCopa = "";
+
+          if (motivoDirecto) {
+            bordeCopa = "border-left: 3px solid #10b981;";
+            etiquetaCopa = `<span style="color:#10b981; font-weight:700; font-size:11px;">LIB · ${motivoDirecto}</span>`;
+          } else if (cuposLibAnual > 0) {
+            bordeCopa = "border-left: 3px solid #10b981;";
+            etiquetaCopa = `<span style="color:#10b981; font-weight:700; font-size:11px;">LIB · Tabla Anual</span>`;
+            cuposLibAnual--;
+          } else if (cuposSudAnual > 0) {
+            bordeCopa = "border-left: 3px solid #38bdf8;";
+            etiquetaCopa = `<span style="color:#38bdf8; font-weight:700; font-size:11px;">SUD · Tabla Anual</span>`;
+            cuposSudAnual--;
+          }
 
           return `
             <tr>
@@ -545,62 +588,62 @@ function renderTablaAnual() {
               <td>${eq.g}</td>
               <td>${eq.e}</td>
               <td>${eq.p}</td>
-              <td>${eq.gf}</td>
-              <td>${eq.gc}</td>
               <td>${eq.dg > 0 ? "+" + eq.dg : eq.dg}</td>
+              <td style="text-align:left;">${etiquetaCopa}</td>
             </tr>
           `;
         }).join("")}
       </tbody>
     </table>
     <div style="font-size:11px; color:#64748b; display:flex; gap:16px; padding:4px 2px;">
-      <span><strong style="color:#10b981;">▎</strong> Zona Copa Libertadores</span>
-      <span><strong style="color:#38bdf8;">▎</strong> Zona Copa Sudamericana</span>
+      <span><strong style="color:#10b981;">▎</strong> Copa Libertadores ${anioCopa}</span>
+      <span><strong style="color:#38bdf8;">▎</strong> Copa Sudamericana ${anioCopa}</span>
     </div>
   `;
 }
+
 function renderPromedios() {
   const cont = document.getElementById("contenedor-promedios");
   const equipos = new Map();
+  const anio1 = anioActivo - 2;
+  const anio2 = anioActivo - 1;
 
-  // Primero registramos los 30 equipos actuales de Primera División (2026)
-  const registrarEquipo2026 = (datosPos) => {
-    (datosPos?.children || []).forEach(grupo => {
-      (grupo.standings?.entries || []).forEach(item => {
+  const registrarEquipoActual = (datosPos) => {
+    (datosPos?.children || new Array()).forEach(grupo => {
+      (grupo.standings?.entries || new Array()).forEach(item => {
         const eq = item.team;
         const id = eq.id || eq.displayName;
-        const getNum = (name) => Number((item.stats || []).find(s => s.name === name)?.value || 0);
+        const getNum = (name) => Number((item.stats || new Array()).find(s => s.name === name)?.value || 0);
 
         if (!equipos.has(id)) {
           equipos.set(id, {
             id,
             nombre: eq.displayName,
             escudo: eq.logos?.at(0)?.href || "",
-            p24: 0, pj24: 0,
-            p25: 0, pj25: 0,
-            p26: 0, pj26: 0
+            p1: 0, pj1: 0,
+            p2: 0, pj2: 0,
+            p3: 0, pj3: 0
           });
         }
         const reg = equipos.get(id);
-        reg.p26 += getNum("points");
-        reg.pj26 += getNum("gamesPlayed");
+        reg.p3 += getNum("points");
+        reg.pj3 += getNum("gamesPlayed");
       });
     });
   };
 
-  registrarEquipo2026(posAperturaCache);
-  registrarEquipo2026(posClausuraCache);
+  registrarEquipoActual(posAperturaCache);
+  registrarEquipoActual(posClausuraCache);
 
-  // Sumar puntos y partidos de 2024 y 2025 solo para los equipos que están en Primera en 2026
-  const sumarHistorico = (anio, campoPts, campoPj) => {
-    const listaTablas = historicoPromediosCache?.[anio] || [];
+  const sumarHistorico = (anioStr, campoPts, campoPj) => {
+    const listaTablas = historicoPromediosCache?.[anioStr] || new Array();
     listaTablas.forEach(datosPos => {
-      (datosPos?.children || []).forEach(grupo => {
-        (grupo.standings?.entries || []).forEach(item => {
+      (datosPos?.children || new Array()).forEach(grupo => {
+        (grupo.standings?.entries || new Array()).forEach(item => {
           const eq = item.team;
           const id = eq.id || eq.displayName;
           if (!equipos.has(id)) return;
-          const getNum = (name) => Number((item.stats || []).find(s => s.name === name)?.value || 0);
+          const getNum = (name) => Number((item.stats || new Array()).find(s => s.name === name)?.value || 0);
           const reg = equipos.get(id);
           reg[campoPts] += getNum("points");
           reg[campoPj] += getNum("gamesPlayed");
@@ -609,12 +652,12 @@ function renderPromedios() {
     });
   };
 
-  sumarHistorico("2024", "p24", "pj24");
-  sumarHistorico("2025", "p25", "pj25");
+  sumarHistorico(String(anio1), "p1", "pj1");
+  sumarHistorico(String(anio2), "p2", "pj2");
 
   const tabla = Array.from(equipos.values()).map(eq => {
-    const ptsTotales = eq.p24 + eq.p25 + eq.p26;
-    const pjTotales = eq.pj24 + eq.pj25 + eq.pj26;
+    const ptsTotales = eq.p1 + eq.p2 + eq.p3;
+    const pjTotales = eq.pj1 + eq.pj2 + eq.pj3;
     const prom = pjTotales > 0 ? (ptsTotales / pjTotales) : 0;
     return { ...eq, ptsTotales, pjTotales, prom };
   }).sort((a, b) => {
@@ -628,15 +671,15 @@ function renderPromedios() {
   }
 
   cont.innerHTML = `
-    <div class="titulo-seccion">TABLA DE PROMEDIOS 2026 (TEMPORADAS 2024 · 2025 · 2026)</div>
+    <div class="titulo-seccion">TABLA DE PROMEDIOS ${anioActivo} (TEMPORADAS ${anio1} · ${anio2} · ${anioActivo})</div>
     <table>
       <thead>
         <tr>
           <th>#</th>
           <th style="text-align:left;">Equipo</th>
-          <th>2024</th>
-          <th>2025</th>
-          <th>2026</th>
+          <th>${anio1}</th>
+          <th>${anio2}</th>
+          <th>${anioActivo}</th>
           <th>Pts</th>
           <th>PJ</th>
           <th>Prom</th>
@@ -653,9 +696,9 @@ function renderPromedios() {
             <tr>
               <td style="${bordeDescenso} font-weight:700;">${pos}</td>
               <td class="nom-eq"><img src="${eq.escudo}" alt=""> ${eq.nombre}</td>
-              <td style="color:#94a3b8;">${eq.pj24 > 0 ? eq.p24 : "-"}</td>
-              <td style="color:#94a3b8;">${eq.pj25 > 0 ? eq.p25 : "-"}</td>
-              <td>${eq.p26}</td>
+              <td style="color:#94a3b8;">${eq.pj1 > 0 ? eq.p1 : "-"}</td>
+              <td style="color:#94a3b8;">${eq.pj2 > 0 ? eq.p2 : "-"}</td>
+              <td>${eq.p3}</td>
               <td style="font-weight:700;">${eq.ptsTotales}</td>
               <td>${eq.pjTotales}</td>
               <td style="font-weight:800; color:${colorProm};">${eq.prom.toFixed(3)}</td>
@@ -670,5 +713,15 @@ function renderPromedios() {
   `;
 }
 
+function cambiarVista(vista, btn) {
+  document.querySelectorAll(".sub-tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(`vista-${vista}`).classList.add("active");
+}
 
+function forzarActualizacion() {
+  cargarTodo();
+}
 
+cargarTodo();
