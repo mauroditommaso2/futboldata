@@ -173,11 +173,7 @@ def main():
     partidos_live = []
     nuevos_guardados += procesar_eventos(scoreboard_hoy.get("events", []), backup, partidos_live)
 
-    # Extraer todas las fechas reales de partido del calendario de ESPN
     dias_2026 = extraer_dias_calendario(scoreboard_hoy)
-    print(f"Días encontrados en el calendario oficial de ESPN: {len(dias_2026)}")
-
-    # Si ya tenemos la mayoría de los días cargados, solo revisamos los últimos 10 días para que sea rápido
     dias_a_consultar = dias_2026 if len(backup["partidos"]) < 50 else dias_2026[-10:]
 
     for dia in dias_a_consultar:
@@ -191,12 +187,14 @@ def main():
         except Exception as e:
             print(f"Aviso día {dia}: {e}")
 
+    # Posiciones Clausura 2026
     try:
         pos_actual = obtener_json(URL_STANDINGS)
         guardar_json("data/live/posiciones_clausura.json", {"actualizado": ahora_arg, "datos": pos_actual})
     except Exception as e:
         print(f"Aviso posiciones clausura: {e}")
 
+    # Posiciones Apertura 2026
     pos_apertura_guardada = False
     for st in range(1, 5):
         try:
@@ -211,6 +209,23 @@ def main():
     if not pos_apertura_guardada:
         guardar_json("data/live/posiciones_apertura.json", {"actualizado": ahora_arg, "datos": {"children": []}})
 
+    # Descargar tablas históricas 2024 y 2025 para calcular Promedios (2024 + 2025 + 2026)
+    historico_promedios = {}
+    for anio in:
+        historico_promedios[str(anio)] = []
+        for st in range(1, 5):
+            try:
+                pos_hist = obtener_json(f"{URL_STANDINGS}?season={anio}&seasontype={st}")
+                if pos_hist.get("children"):
+                    historico_promedios[str(anio)].append(pos_hist)
+            except Exception:
+                continue
+
+    guardar_json("data/live/historico_promedios.json", {
+        "actualizado": ahora_arg,
+        "temporadas": historico_promedios
+    })
+
     guardar_json("data/live/hoy.json", {
         "actualizado": ahora_arg,
         "partidos": partidos_live
@@ -222,4 +237,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
