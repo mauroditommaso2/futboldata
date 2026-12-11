@@ -239,7 +239,7 @@ def extraer_dias_calendario(scoreboard_data):
     return sorted(list(dias))
 def detectar_campeones_copas(anio):
     copas = {
-        "arg.copa": "Camp. Copa Argentina",
+        "arg.copa_argentina": "Camp. Copa Argentina",
         "conmebol.libertadores": "Camp. Libertadores",
         "conmebol.sudamericana": "Camp. Sudamericana"
     }
@@ -334,18 +334,18 @@ def main():
             except Exception as e:
                 print(f"Aviso Copa LPF 2024: {e}")
 
-        # Descargar Copa Argentina (arg.copa) del año en curso
+            # Descargar Copa Argentina (arg.copa_argentina) mes por mes
     try:
         ruta_copa = f"data/backup/copa_argentina_{anio_actual}.json"
         backup_copa = cargar_backup(ruta_copa)
-        url_copa_sb = f"https://{HOST}/apis/site/v2/sports/soccer/arg.copa/scoreboard"
-        sb_copa = obtener_json(url_copa_sb)
-        dias_copa = [d for d in extraer_dias_calendario(sb_copa) if d.startswith(anio_str)]
+        url_copa_sb = f"https://{HOST}/apis/site/v2/sports/soccer/arg.copa_argentina/scoreboard"
         nuevos_copa = 0
-        for d in dias_copa:
+        for mes in range(1, 13):
+            ultimo_dia = calendar.monthrange(anio_actual, mes)[1]
+            rango = f"{anio_actual}{mes:02d}01-{anio_actual}{mes:02d}{ultimo_dia:02d}"
             try:
-                sb_d = obtener_json(f"{url_copa_sb}?dates={d}")
-                evs = sb_d.get("events", [])
+                sb_m = obtener_json(f"{url_copa_sb}?dates={rango}&limit=100")
+                evs = sb_m.get("events", [])
                 for ev in evs:
                     ev["competicion_custom"] = "Copa Argentina"
                 nuevos_copa += procesar_eventos(evs, backup_copa)
