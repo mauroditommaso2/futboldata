@@ -1084,3 +1084,96 @@ cargarTemporadaStats = async function(anio) {
   }
   await _cargarTempOriginal(anio);
 };
+// FILTROS ENCENDIBLES / APAGABLES POR COMPETICIÓN Y LOCALÍA EN ESTADÍSTICAS
+let competicionesActivasStats = new Set();
+let condicionLocaliaStats = "todos"; // "todos" | "local" | "visitante"
+
+function obtenerNombreCompeticion(p) {
+  if (p.competicion_nombre) return p.competicion_nombre;
+  if (ligaStatsActiva === "eng") return "Premier League";
+  if (p.fase === "apertura") return "Torneo Apertura";
+  if (p.fase === "clausura") return "Torneo Clausura";
+  return "Liga Profesional";
+}
+
+function construirChipsCompeticiones(partidosEquipo) {
+  const cont = document.getElementById("filtros-competiciones-stats");
+  if (!cont) return;
+
+  const setComps = new Set();
+  partidosEquipo.forEach(p => setComps.add(obtenerNombreCompeticion(p)));
+
+  // Si es la primera vez o cambiaron las competiciones disponibles, encendemos todas por defecto
+  const listaComps = Array.from(setComps);
+  if (competicionesActivasStats.size === 0 || !listaComps.some(c => competicionesActivasStats.has(c))) {
+    competicionesActivasStats = new Set(listaComps);
+  }
+
+  const chipsCompsHTML = listaComps.map(comp => {
+    const activo = competicionesActivasStats.has(comp) ? "activo" : "";
+    return `<button class="chip-filtro ${activo}" onclick="toggleCompeticionStats('${comp}')">${activo ? "✓ " : ""}${comp}</button>`;
+  }).join("");
+
+  const chipsCondicionHTML = [
+    { id: "todos", label: "Todos" },
+    { id: "local", label: "Solo Local" },
+    { id: "visitante", label: "Solo Visitante" }
+  ].map(c => {
+    const activo = condicionLocaliaStats === c.id ? "activo" : "";
+    return `<button class="chip-filtro ${activo}" onclick="cambiarCondicionStats('${c.id}')">${c.label}</button>`;
+  }).join("");
+
+  cont.innerHTML = `
+    <span style="font-size:11px; color:#64748b; font-weight:700;">Torneos:</span>
+    ${chipsCompsHTML}
+    <span style="font-size:11px; color:#64748b; font-weight:700; margin-left:8px;">Condición:</span>
+    ${chipsCondicionHTML}
+  `;
+}
+
+function toggleCompeticionStats(comp) {
+  if (competicionesActivasStats.has(comp)) {
+    // Evitar apagar la última competición activa para no dejar la pantalla en blanco
+    if (competicionesActivasStats.size > 1) {
+      competicionesActivasStats.delete(comp);
+    }
+  } else {
+    competicionesActivasStats.add(comp);
+  }
+  renderDetalleEquipoStats();
+}
+
+function cambiarCondicionStats(cond) {
+  condicionLocaliaStats = cond;
+  renderDetalleEquipoStats();
+}
+
+// Conectar los filtros con renderDetalleEquipoStats sin romper lo anterior
+const _renderDetalleOriginal = renderDetalleEquipoStats;
+renderDetalleEquipoStats = function() {
+  const equipo = document.getElementById("stats-equipo").value;
+  const todosPartidos = backupPorAnioCache[temporadaStatsActiva] || new Array();
+
+  const partidosDelEquipo = todosPartidos.filter(
+    p => p.estado === "STATUS_FULL_TIME" && (p.local?.nombre === equipo || p.visitante?.nombre === equipo)
+  );
+
+  construirChipsCompeticiones(partidosDelEquipo);
+
+  // Filtrar temporalmente el cache para que el cálculo use solo los torneos encendidos y la localía elegida
+  const filtrados = todosPartidos.filter(p => {
+    if (p.estado !== "STATUS_FULL_TIME") return false;
+    const esLocal = p.local?.nombre === equipo;
+    const esVisitante = p.visitante?.nombre === equipo;
+    if (!esLocal && !esVisitante) return false;
+    if (!competicionesActivasStats.has(obtenerNombreCompeticion(p))) return false;
+    if (condicionLocaliaStats === "local" && !esLocal) return false;
+    if (condicionLocaliaStats === "visitante" && !esVisitante) return false;
+    return true;
+  });
+
+  backupPorAnioCache[temporadaStatsActiva] = filtrados;
+  _renderDetalleOriginal();
+  backupPorAnioCache[temporadaStatsActiva] = todosPartidos;
+};
+
