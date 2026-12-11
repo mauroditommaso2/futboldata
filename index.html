@@ -19,7 +19,7 @@
     <!-- MENÚ LATERAL IZQUIERDO -->
     <aside class="sidebar">
       <div class="menu-grupo">
-        <div class="menu-titulo">🇦🇷 FÚTBOL ARGENTINO</div>
+        <div class="menu-titulo":argentina: FÚTBOL ARGENTINO</div>
         <div class="menu-subtitulo">Primera División</div>
         <button class="menu-item sub-item active" onclick="seleccionarFase('clausura', this)">
           • Torneo Clausura 2026
@@ -31,11 +31,14 @@
           • Tabla Anual
         </button>
         <button class="menu-item sub-item" onclick="seleccionarFase('promedios', this)">
+        <button class="menu-item sub-item" onclick="seleccionarCopaArgentina(this)">
+          • Copa Argentina
+        </button>
           • Promedios
         </button>
       </div>
       <div class="menu-grupo" style="border-top: 1px solid #1e242d;">
-        <div class="menu-titulo">🏴󠁧󠁢󠁥󠁮󠁧󠁿 INGLATERRA</div>
+        <div class="menu-titulo"> :england: INGLATERRA</div>
         <button class="menu-item sub-item" onclick="seleccionarPremier(this)">
           • Premier League
         </button>
@@ -90,7 +93,7 @@
       <section id="vista-promedios" class="vista">
         <div id="contenedor-promedios">Cargando promedios...</div>
       </section>
-            <!-- VISTA ESTADÍSTICAS POR EQUIPO Y JUGADOR -->
+      <!-- VISTA ESTADÍSTICAS POR EQUIPO Y JUGADOR -->
       <section id="vista-estadisticas" class="vista">
                 <div class="barra-fechas" style="justify-content: flex-start; flex-wrap: wrap;">
           <label style="color:#94a3b8; font-weight:700;">Liga:</label>
@@ -133,6 +136,7 @@
                 <th>FR</th>
                 <th>TA</th>
                 <th>TR</th>
+                <th>Ataj</th>
               </tr>
             </thead>
             <tbody id="tbody-stats-jugadores"></tbody>
