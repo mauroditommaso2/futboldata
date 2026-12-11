@@ -250,6 +250,17 @@ def main():
         "anio": anio_actual,
         "partidos": partidos_live
     })
+
+        # Guardar respaldo histórico congelado de todas las tablas del año (sin mostrar en pantalla)
+    guardar_json(f"data/backup/tablas_{anio_actual}.json", {
+        "actualizado": ahora_arg,
+        "anio": anio_actual,
+        "clausura": pos_actual if "pos_actual" in locals() else {},
+        "apertura": pos_ap if pos_apertura_guardada else {},
+        "historico_promedios": historico_promedios,
+        "campeones_copas": campeones_copas
+    })
+
     
     backup["ultima_actualizacion"] = ahora_arg
     guardar_json(ruta_backup, backup)
