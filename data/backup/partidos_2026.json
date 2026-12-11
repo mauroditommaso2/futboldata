@@ -4,6 +4,7 @@
       "id": "401938808",
       "fecha": "2026-12-12T22:00Z",
       "fase": "clausura",
+      "competicion_nombre": "",
       "season_type": 13896,
       "torneo": "clausura---final",
       "estadio": "Estadio Único Diego Armando Maradona",
@@ -557196,6 +557197,7 @@
       "id": "401933760",
       "fecha": "2026-11-20T23:00Z",
       "fase": "clausura",
+      "competicion_nombre": "",
       "season_type": 13899,
       "torneo": "clausura---round-of-16",
       "estadio": "José Amalfitani",
@@ -562939,6 +562941,7 @@
       "id": "401933756",
       "fecha": "2026-11-23T20:00Z",
       "fase": "clausura",
+      "competicion_nombre": "",
       "season_type": 13899,
       "torneo": "clausura---round-of-16",
       "estadio": "Juan Carmelo Zerillo (El Bosque)",
@@ -564092,6 +564095,7 @@
       "id": "401936353",
       "fecha": "2026-11-28T23:00Z",
       "fase": "clausura",
+      "competicion_nombre": "",
       "season_type": 13898,
       "torneo": "clausura---quarterfinals",
       "estadio": "José Amalfitani",
@@ -565245,6 +565249,7 @@
       "id": "401936373",
       "fecha": "2026-11-29T20:00Z",
       "fase": "clausura",
+      "competicion_nombre": "",
       "season_type": 13898,
       "torneo": "clausura---quarterfinals",
       "estadio": "Gigante de Arroyito",
@@ -565267,6 +565272,7 @@
       "id": "401936657",
       "fecha": "2026-11-29T23:30Z",
       "fase": "clausura",
+      "competicion_nombre": "",
       "season_type": 13898,
       "torneo": "clausura---quarterfinals",
       "estadio": "Alberto José Armando (La Bombonera)",
@@ -567548,5 +567554,5 @@
       ]
     }
   },
-  "ultima_actualizacion": "2026-12-11 12:15:02"
+  "ultima_actualizacion": "2026-12-11 12:32:54"
 }
