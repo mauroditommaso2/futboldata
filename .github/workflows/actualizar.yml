@@ -26,6 +26,10 @@ jobs:
       - name: Ejecutar script Premier League
         run: python scripts/descargar_premier.py
 
+      - name: Descargar Copa Argentina 2026 completa
+        run: python scripts/descargar_copa_2026.py
+
+
 
       - name: Guardar cambios en GitHub
         run: |
