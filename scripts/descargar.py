@@ -212,7 +212,8 @@ def main():
     nuevos_guardados += procesar_eventos(scoreboard_hoy.get("events", []), backup, partidos_live)
 
     dias_anio = [d for d in extraer_dias_calendario(scoreboard_hoy) if d.startswith(anio_str)]
-    dias_a_consultar = dias_anio if len(backup["partidos"]) < 50 else dias_anio[-10:]
+    partidos_incompletos = sum(1 for p in backup["partidos"].values() if p.get("estado") == "STATUS_FULL_TIME" and "stats_equipos" not in p)
+    dias_a_consultar = dias_anio if (len(backup["partidos"]) < 50 or partidos_incompletos > 0) else dias_anio[-10:]
 
     for dia in dias_a_consultar:
         try:
