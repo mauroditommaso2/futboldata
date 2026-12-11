@@ -1,6 +1,7 @@
 let todosLosPartidosCache = [];
 let posAperturaCache = null;
 let posClausuraCache = null;
+let historicoPromediosCache = null;
 let faseActual = "clausura";
 let fechasDisponibles = [];
 let fechaSeleccionada = "";
@@ -47,6 +48,12 @@ async function cargarTodo() {
       posAperturaCache = (await resAp.json()).datos;
     } catch (e) {}
 
+    try {
+      const resProm = await fetch(`data/live/historico_promedios.json${antiCache}`);
+      historicoPromediosCache = (await resProm.json()).temporadas;
+    } catch (e) {}
+
+
     actualizarVistaPorFase();
   } catch (e) {
     console.error("Error cargando datos:", e);
@@ -85,6 +92,16 @@ function seleccionarFase(fase, btn) {
     renderTablaAnual();
     return;
   }
+
+  if (fase === "promedios") {
+    document.getElementById("titulo-torneo-activo").textContent = "Primera División - Tabla de Promedios 2026";
+    subTabs.style.display = "none";
+    document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+    document.getElementById("vista-promedios").classList.add("active");
+    renderPromedios();
+    return;
+  }
+
 
   subTabs.style.display = "flex";
   const nombreFase = fase === "apertura" ? "Torneo Apertura 2026" : "Torneo Clausura 2026";
