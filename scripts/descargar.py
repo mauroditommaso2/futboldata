@@ -334,29 +334,51 @@ def main():
             except Exception as e:
                 print(f"Aviso Copa LPF 2024: {e}")
 
-            # Descargar Copa Argentina (arg.copa_argentina) mes por mes
+        # Descargar Copa Argentina probando los slugs oficiales de ESPN
     try:
         ruta_copa = f"data/backup/copa_argentina_{anio_actual}.json"
         backup_copa = cargar_backup(ruta_copa)
-        url_copa_sb = f"https://{HOST}/apis/site/v2/sports/soccer/arg.copa_argentina/scoreboard"
-        nuevos_copa = 0
-        for mes in range(1, 13):
-            ultimo_dia = calendar.monthrange(anio_actual, mes)[1]
-            rango = f"{anio_actual}{mes:02d}01-{anio_actual}{mes:02d}{ultimo_dia:02d}"
+        slug_valido = None
+        sb_copa_inicial = None
+
+        for candidato in ["arg.copa", "arg.copa_argentina", "arg.copa.argentina"]:
             try:
-                sb_m = obtener_json(f"{url_copa_sb}?dates={rango}&limit=100")
-                evs = sb_m.get("events", [])
-                for ev in evs:
-                    ev["competicion_custom"] = "Copa Argentina"
-                nuevos_copa += procesar_eventos(evs, backup_copa)
-                time.sleep(0.15)
+                test_sb = obtener_json(f"https://{HOST}/apis/site/v2/sports/soccer/{candidato}/scoreboard")
+                if test_sb.get("leagues"):
+                    slug_valido = candidato
+                    sb_copa_inicial = test_sb
+                    break
             except Exception:
                 continue
-        backup_copa["ultima_actualizacion"] = ahora_arg
-        guardar_json(ruta_copa, backup_copa)
-        print(f"Copa Argentina lista. Nuevos: {nuevos_copa}. Total: {len(backup_copa['partidos'])}")
+
+        if slug_valido:
+            url_copa_sb = f"https://{HOST}/apis/site/v2/sports/soccer/{slug_valido}/scoreboard"
+            nuevos_copa = 0
+            # Procesar eventos iniciales y días del calendario
+            evs_init = sb_copa_inicial.get("events", [])
+            for ev in evs_init:
+                ev["competicion_custom"] = "Copa Argentina"
+            nuevos_copa += procesar_eventos(evs_init, backup_copa)
+
+            dias_copa = [d for d in extraer_dias_calendario(sb_copa_inicial) if d.startswith(anio_str)]
+            for d in dias_copa:
+                try:
+                    sb_d = obtener_json(f"{url_copa_sb}?dates={d}")
+                    evs = sb_d.get("events", [])
+                    for ev in evs:
+                        ev["competicion_custom"] = "Copa Argentina"
+                    nuevos_copa += procesar_eventos(evs, backup_copa)
+                    time.sleep(0.15)
+                except Exception:
+                    continue
+            backup_copa["ultima_actualizacion"] = ahora_arg
+            guardar_json(ruta_copa, backup_copa)
+            print(f"Copa Argentina ({slug_valido}) lista. Total partidos: {len(backup_copa['partidos'])}")
+        else:
+            print("Aviso: No se encontró slug activo para Copa Argentina en ESPN.")
     except Exception as e:
         print(f"Aviso Copa Argentina: {e}")
+
 
 
     guardar_json("data/live/historico_promedios.json", {
