@@ -29,9 +29,7 @@ async function cargarTodo() {
       const resBackup = await fetch(`data/backup/partidos_${anioActivo}.json${antiCache}`);
       const dataBackup = await resBackup.json();
       partidosHistoricos = Object.values(dataBackup.partidos || {});
-    } catch (err) {
-      console.warn("Sin backup cargado aún.");
-    }
+    } catch (err) {}
 
     const mapaPartidos = new Map();
     [...(dataHoy.partidos || new Array()), ...partidosHistoricos].forEach(p => {
@@ -78,8 +76,7 @@ async function cargarTodo() {
 function asignarRondasFixture(partidosFase) {
   partidosFase.forEach((p, idx) => {
     if (idx < 240) {
-      const numFecha = Math.floor(idx / 15) + 1;
-      p.rondaCalculada = `Fecha ${numFecha}`;
+      p.rondaCalculada = `Fecha ${Math.floor(idx / 15) + 1}`;
     } else if (idx < 248) {
       p.rondaCalculada = "Octavos de Final";
     } else if (idx < 252) {
@@ -91,7 +88,6 @@ function asignarRondasFixture(partidosFase) {
     }
   });
 }
-
 function configurarSubTabs(textoTab1, textoTab2, mostrar) {
   const subTabs = document.getElementById("barra-sub-tabs");
   if (!mostrar) {
@@ -106,6 +102,11 @@ function configurarSubTabs(textoTab1, textoTab2, mostrar) {
   }
 }
 
+function mostrarVistaUnica(idVista) {
+  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+  document.getElementById(idVista).classList.add("active");
+}
+
 function seleccionarFase(fase, btn) {
   faseActual = fase;
   document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
@@ -114,8 +115,7 @@ function seleccionarFase(fase, btn) {
   if (fase === "anual") {
     configurarSubTabs("", "", false);
     document.getElementById("titulo-torneo-activo").textContent = `Primera División - Tabla Anual ${anioActivo}`;
-    document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
-    document.getElementById("vista-anual").classList.add("active");
+    mostrarVistaUnica("vista-anual");
     renderTablaAnual();
     return;
   }
@@ -123,8 +123,7 @@ function seleccionarFase(fase, btn) {
   if (fase === "promedios") {
     configurarSubTabs("", "", false);
     document.getElementById("titulo-torneo-activo").textContent = `Primera División - Tabla de Promedios ${anioActivo}`;
-    document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
-    document.getElementById("vista-promedios").classList.add("active");
+    mostrarVistaUnica("vista-promedios");
     renderPromedios();
     return;
   }
@@ -134,9 +133,8 @@ function seleccionarFase(fase, btn) {
   document.getElementById("titulo-torneo-activo").textContent = `Primera División - ${nombreFase}`;
 
   const botones = document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab");
-  const vistaDestino = botones.at(1)?.classList.contains("active") ? "posiciones" : "partidos";
-  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
-  document.getElementById(`vista-${vistaDestino}`).classList.add("active");
+  const esPosiciones = botones.at(1)?.classList.contains("active");
+  mostrarVistaUnica(esPosiciones ? "vista-posiciones" : "vista-partidos");
 
   actualizarVistaPorFase();
 }
@@ -149,9 +147,8 @@ async function seleccionarPremier(btn) {
   document.getElementById("titulo-torneo-activo").textContent = "Inglaterra - Premier League 2026/27";
 
   const botones = document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab");
-  const vistaDestino = botones.at(1)?.classList.contains("active") ? "posiciones" : "partidos";
-  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
-  document.getElementById(`vista-${vistaDestino}`).classList.add("active");
+  const esPosiciones = botones.at(1)?.classList.contains("active");
+  mostrarVistaUnica(esPosiciones ? "vista-posiciones" : "vista-partidos");
 
   if (!premierPartidosCache) {
     try {
@@ -162,18 +159,14 @@ async function seleccionarPremier(btn) {
         p.fase = "premier";
         p.rondaCalculada = p.jornada ? `Fecha ${p.jornada}` : "Jornada";
       });
-    } catch (e) {
-      premierPartidosCache = new Array();
-    }
+    } catch (e) { premierPartidosCache = new Array(); }
   }
 
   if (!premierPosicionesCache) {
     try {
       const resPos = await fetch(`data/live/premier_posiciones.json?v=${Date.now()}`);
       premierPosicionesCache = (await resPos.json()).datos;
-    } catch (e) {
-      premierPosicionesCache = {};
-    }
+    } catch (e) { premierPosicionesCache = {}; }
   }
 
   const setFechas = new Set();
@@ -192,8 +185,7 @@ async function seleccionarPremier(btn) {
 
 function asignarRondasCopaArgentina(partidos) {
   partidos.forEach((p, idx) => {
-    const total = partidos.length;
-    const faltan = total - idx;
+    const faltan = partidos.length - idx;
     if (faltan === 1) p.rondaCalculada = "Final";
     else if (faltan <= 3) p.rondaCalculada = "Semifinal";
     else if (faltan <= 7) p.rondaCalculada = "Cuartos de Final";
@@ -202,7 +194,6 @@ function asignarRondasCopaArgentina(partidos) {
     else p.rondaCalculada = "32avos de Final";
   });
 }
-
 async function seleccionarCopaArgentina(btn) {
   faseActual = "copa_argentina";
   document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
@@ -212,9 +203,8 @@ async function seleccionarCopaArgentina(btn) {
   document.getElementById("titulo-torneo-activo").textContent = `Fútbol Argentino - Copa Argentina ${anioActivo}`;
 
   const botones = document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab");
-  const vistaDestino = botones.at(1)?.classList.contains("active") ? "posiciones" : "partidos";
-  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
-  document.getElementById(`vista-${vistaDestino}`).classList.add("active");
+  const esLlaves = botones.at(1)?.classList.contains("active");
+  mostrarVistaUnica(esLlaves ? "vista-posiciones" : "vista-partidos");
 
   if (!copaArgentinaPartidosCache) {
     try {
@@ -222,9 +212,7 @@ async function seleccionarCopaArgentina(btn) {
       const data = await res.json();
       copaArgentinaPartidosCache = Object.values(data.partidos || {}).sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
       asignarRondasCopaArgentina(copaArgentinaPartidosCache);
-    } catch (e) {
-      copaArgentinaPartidosCache = new Array();
-    }
+    } catch (e) { copaArgentinaPartidosCache = new Array(); }
   }
 
   const setFechas = new Set();
@@ -239,8 +227,6 @@ async function seleccionarCopaArgentina(btn) {
   select.value = fechaSeleccionada;
 
   renderPartidosDeFechaSeleccionada();
-
-  // En la segunda pestaña ("Llaves"), limpiamos tablas y mostramos el cuadro eliminatorio
   document.getElementById("contenedor-tablas").innerHTML = "";
   renderLlavesEnPosiciones(copaArgentinaPartidosCache, null);
   document.getElementById("titulo-playoffs").textContent = `CUADRO DE LLAVES - COPA ARGENTINA ${anioActivo}`;
@@ -248,7 +234,6 @@ async function seleccionarCopaArgentina(btn) {
 
 function actualizarVistaPorFase() {
   const partidosFase = todosLosPartidosCache.filter(p => p.fase === faseActual);
-
   const setFechas = new Set();
   partidosFase.forEach(p => setFechas.add(p.rondaCalculada));
   fechasDisponibles = Array.from(setFechas);
@@ -264,12 +249,10 @@ function actualizarVistaPorFase() {
   }
 
   renderPartidosDeFechaSeleccionada();
-
   const tablaAUsar = faseActual === "apertura" ? posAperturaCache : posClausuraCache;
   renderPosiciones(tablaAUsar);
   renderLlavesEnPosiciones(partidosFase, tablaAUsar);
 }
-
 function seleccionarFechaManual(valor) {
   fechaSeleccionada = valor;
   renderPartidosDeFechaSeleccionada();
@@ -322,7 +305,6 @@ function formatearFechaEstado(p) {
     : "";
   return `${diaMes} · ${hora}hs`;
 }
-
 function renderPartidos(partidos, contenedorId) {
   const cont = document.getElementById(contenedorId);
   if (!partidos || partidos.length === 0) {
@@ -345,48 +327,45 @@ function renderPartidos(partidos, contenedorId) {
     `;
   }).join("");
 }
+
 function ordenarCrucesPorArbol(octavos, cuartos, semis, finalArr) {
-  const buscarPartidoDeEquipos = (lista, eq1, eq2) => {
-    return lista.find(p =>
-      [p.local.nombre, p.visitante.nombre].includes(eq1) ||
-      [p.local.nombre, p.visitante.nombre].includes(eq2)
-    );
-  };
+  const buscarPartido = (lista, eq1, eq2) => lista.find(p =>
+    [p.local.nombre, p.visitante.nombre].includes(eq1) || [p.local.nombre, p.visitante.nombre].includes(eq2)
+  );
 
   if (finalArr.length === 1 && semis.length === 2) {
     const fin = finalArr.at(0);
-    const semi1 = buscarPartidoDeEquipos(semis, fin.local.nombre, "") || semis.at(0);
-    const semi2 = semis.find(s => s.id !== semi1.id) || semis.at(1);
-    semis = [semi1, semi2];
+    const s1 = buscarPartido(semis, fin.local.nombre, "") || semis.at(0);
+    const s2 = semis.find(s => s.id !== s1.id) || semis.at(1);
+    semis = [s1, s2];
   }
 
   if (semis.length === 2 && cuartos.length === 4) {
-    const cuartosOrdenados = new Array();
+    const cOrd = new Array();
     semis.forEach(s => {
-      const c1 = buscarPartidoDeEquipos(cuartos, s.local.nombre, "");
-      const c2 = buscarPartidoDeEquipos(cuartos, s.visitante.nombre, "");
-      if (c1 && !cuartosOrdenados.includes(c1)) cuartosOrdenados.push(c1);
-      if (c2 && !cuartosOrdenados.includes(c2)) cuartosOrdenados.push(c2);
+      const c1 = buscarPartido(cuartos, s.local.nombre, "");
+      const c2 = buscarPartido(cuartos, s.visitante.nombre, "");
+      if (c1 && !cOrd.includes(c1)) cOrd.push(c1);
+      if (c2 && !cOrd.includes(c2)) cOrd.push(c2);
     });
-    cuartos.forEach(c => { if (!cuartosOrdenados.includes(c)) cuartosOrdenados.push(c); });
-    cuartos = cuartosOrdenados;
+    cuartos.forEach(c => { if (!cOrd.includes(c)) cOrd.push(c); });
+    cuartos = cOrd;
   }
 
   if (cuartos.length === 4 && octavos.length === 8) {
-    const octavosOrdenados = new Array();
+    const oOrd = new Array();
     cuartos.forEach(c => {
-      const o1 = buscarPartidoDeEquipos(octavos, c.local.nombre, "");
-      const o2 = buscarPartidoDeEquipos(octavos, c.visitante.nombre, "");
-      if (o1 && !octavosOrdenados.includes(o1)) octavosOrdenados.push(o1);
-      if (o2 && !octavosOrdenados.includes(o2)) octavosOrdenados.push(o2);
+      const o1 = buscarPartido(octavos, c.local.nombre, "");
+      const o2 = buscarPartido(octavos, c.visitante.nombre, "");
+      if (o1 && !oOrd.includes(o1)) oOrd.push(o1);
+      if (o2 && !oOrd.includes(o2)) oOrd.push(o2);
     });
-    octavos.forEach(o => { if (!octavosOrdenados.includes(o)) octavosOrdenados.push(o); });
-    octavos = octavosOrdenados;
+    octavos.forEach(o => { if (!oOrd.includes(o)) oOrd.push(o); });
+    octavos = oOrd;
   }
 
   return { octavos, cuartos, semis, finalArr };
 }
-
 function renderTarjetaLlave(p, esFinal = false) {
   if (!p) {
     return `
@@ -423,17 +402,11 @@ function renderTarjetaLlave(p, esFinal = false) {
         <span>${finalizado ? p.detalle_estado : (p.etiquetaEstado || "Programado")}</span>
       </div>
       <div class="llave-equipo ${ganaLocal ? "ganador" : ""}">
-        <div class="llave-eq-info">
-          ${p.local.escudo ? `<img src="${p.local.escudo}" alt="">` : ""}
-          <span>${p.local.nombre}</span>
-        </div>
+        <div class="llave-eq-info">${p.local.escudo ? `<img src="${p.local.escudo}" alt="">` : ""}<span>${p.local.nombre}</span></div>
         <span class="llave-goles">${p.estado === "STATUS_SCHEDULED" ? "-" : p.local.goles}</span>
       </div>
       <div class="llave-equipo ${ganaVisitante ? "ganador" : ""}">
-        <div class="llave-eq-info">
-          ${p.visitante.escudo ? `<img src="${p.visitante.escudo}" alt="">` : ""}
-          <span>${p.visitante.nombre}</span>
-        </div>
+        <div class="llave-eq-info">${p.visitante.escudo ? `<img src="${p.visitante.escudo}" alt="">` : ""}<span>${p.visitante.nombre}</span></div>
         <span class="llave-goles">${p.estado === "STATUS_SCHEDULED" ? "-" : p.visitante.goles}</span>
       </div>
     </div>
@@ -444,14 +417,11 @@ function generarOctavosProyectados(datosPos) {
   const grupos = datosPos?.children || new Array();
   if (grupos.length < 2) return new Array();
 
-  const ordenarZona = (grupo) => {
-    return Array.from(grupo.standings?.entries || new Array()).sort((a, b) => {
-      const getStat = (item, name) => Number((item.stats || new Array()).find(s => s.name === name)?.value || 0);
-      const ptsDiff = getStat(b, "points") - getStat(a, "points");
-      if (ptsDiff !== 0) return ptsDiff;
-      return getStat(b, "pointDifferential") - getStat(a, "pointDifferential");
-    });
-  };
+  const ordenarZona = (grupo) => Array.from(grupo.standings?.entries || new Array()).sort((a, b) => {
+    const getStat = (item, name) => Number((item.stats || new Array()).find(s => s.name === name)?.value || 0);
+    const ptsDiff = getStat(b, "points") - getStat(a, "points");
+    return ptsDiff !== 0 ? ptsDiff : getStat(b, "pointDifferential") - getStat(a, "pointDifferential");
+  });
 
   const zonaA = ordenarZona(grupos.at(0));
   const zonaB = ordenarZona(grupos.at(1));
@@ -466,17 +436,12 @@ function generarOctavosProyectados(datosPos) {
   });
 
   return [
-    armarCruce(zonaA.at(0), "1°A", zonaB.at(7), "8°B"),
-    armarCruce(zonaB.at(3), "4°B", zonaA.at(4), "5°A"),
-    armarCruce(zonaB.at(1), "2°B", zonaA.at(6), "7°A"),
-    armarCruce(zonaA.at(2), "3°A", zonaB.at(5), "6°B"),
-    armarCruce(zonaB.at(0), "1°B", zonaA.at(7), "8°A"),
-    armarCruce(zonaA.at(3), "4°A", zonaB.at(4), "5°B"),
-    armarCruce(zonaA.at(1), "2°A", zonaB.at(6), "7°B"),
-    armarCruce(zonaB.at(2), "3°B", zonaA.at(5), "6°A")
+    armarCruce(zonaA.at(0), "1°A", zonaB.at(7), "8°B"), armarCruce(zonaB.at(3), "4°B", zonaA.at(4), "5°A"),
+    armarCruce(zonaB.at(1), "2°B", zonaA.at(6), "7°A"), armarCruce(zonaA.at(2), "3°A", zonaB.at(5), "6°B"),
+    armarCruce(zonaB.at(0), "1°B", zonaA.at(7), "8°A"), armarCruce(zonaA.at(3), "4°A", zonaB.at(4), "5°B"),
+    armarCruce(zonaA.at(1), "2°A", zonaB.at(6), "7°B"), armarCruce(zonaB.at(2), "3°B", zonaA.at(5), "6°A")
   ];
 }
-
 function renderLlavesEnPosiciones(partidosFase, datosPos) {
   const bloque = document.getElementById("bloque-llaves");
   const cont = document.getElementById("contenedor-llaves");
@@ -520,26 +485,14 @@ function renderLlavesEnPosiciones(partidosFase, datosPos) {
   const ordenados = ordenarCrucesPorArbol(octavos, cuartos, semis, finalArr);
   const cuartosSlots = Array.from({ length: 4 }, (_, i) => ordenados.cuartos.at(i) || null);
   const semisSlots = Array.from({ length: 2 }, (_, i) => ordenados.semis.at(i) || null);
-  const finalSlot = new Array(ordenados.finalArr.at(0) || null);
+  const finalSlot = [ordenados.finalArr.at(0) || null];
 
   cont.innerHTML = `
     <div class="bracket-grid">
-      <div class="bracket-col">
-        <div class="bracket-col-titulo">Octavos de Final</div>
-        ${ordenados.octavos.map(p => renderTarjetaLlave(p)).join("")}
-      </div>
-      <div class="bracket-col">
-        <div class="bracket-col-titulo">Cuartos de Final</div>
-        ${cuartosSlots.map(p => renderTarjetaLlave(p)).join("")}
-      </div>
-      <div class="bracket-col">
-        <div class="bracket-col-titulo">Semifinales</div>
-        ${semisSlots.map(p => renderTarjetaLlave(p)).join("")}
-      </div>
-      <div class="bracket-col">
-        <div class="bracket-col-titulo">🏆 Final</div>
-        ${finalSlot.map(p => renderTarjetaLlave(p, true)).join("")}
-      </div>
+      <div class="bracket-col"><div class="bracket-col-titulo">Octavos de Final</div>${ordenados.octavos.map(p => renderTarjetaLlave(p)).join("")}</div>
+      <div class="bracket-col"><div class="bracket-col-titulo">Cuartos de Final</div>${cuartosSlots.map(p => renderTarjetaLlave(p)).join("")}</div>
+      <div class="bracket-col"><div class="bracket-col-titulo">Semifinales</div>${semisSlots.map(p => renderTarjetaLlave(p)).join("")}</div>
+      <div class="bracket-col"><div class="bracket-col-titulo">🏆 Final</div>${finalSlot.map(p => renderTarjetaLlave(p, true)).join("")}</div>
     </div>
   `;
 }
@@ -556,40 +509,25 @@ function renderPosiciones(datos) {
     const filas = Array.from(grupo.standings?.entries || new Array()).sort((a, b) => {
       const getStat = (item, name) => Number((item.stats || new Array()).find(s => s.name === name)?.value || 0);
       const ptsDiff = getStat(b, "points") - getStat(a, "points");
-      if (ptsDiff !== 0) return ptsDiff;
-      return getStat(b, "pointDifferential") - getStat(a, "pointDifferential");
+      return ptsDiff !== 0 ? ptsDiff : getStat(b, "pointDifferential") - getStat(a, "pointDifferential");
     });
 
     return `
       <div class="titulo-seccion">${grupo.name || "Tabla General"}</div>
       <table>
-        <thead>
-          <tr><th>#</th><th style="text-align:left;">Equipo</th><th>Pts</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th></tr>
-        </thead>
+        <thead><tr><th>#</th><th style="text-align:left;">Equipo</th><th>Pts</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th></tr></thead>
         <tbody>
           ${filas.map((item, idx) => {
             const eq = item.team;
             const stats = {};
             (item.stats || new Array()).forEach(s => stats[s.name] = s.displayValue);
-            return `
-              <tr>
-                <td>${idx + 1}</td>
-                <td class="nom-eq"><img src="${eq.logos?.at(0)?.href || ''}" alt=""> ${eq.displayName}</td>
-                <td style="font-weight:bold; color:#10b981;">${stats.points || 0}</td>
-                <td>${stats.gamesPlayed || 0}</td>
-                <td>${stats.wins || 0}</td>
-                <td>${stats.ties || 0}</td>
-                <td>${stats.losses || 0}</td>
-                <td>${stats.pointDifferential || 0}</td>
-              </tr>
-            `;
+            return `<tr><td>${idx + 1}</td><td class="nom-eq"><img src="${eq.logos?.at(0)?.href || ''}" alt=""> ${eq.displayName}</td><td style="font-weight:bold; color:#10b981;">${stats.points || 0}</td><td>${stats.gamesPlayed || 0}</td><td>${stats.wins || 0}</td><td>${stats.ties || 0}</td><td>${stats.losses || 0}</td><td>${stats.pointDifferential || 0}</td></tr>`;
           }).join("")}
         </tbody>
       </table>
     `;
   }).join("");
 }
-
 function obtenerCampeonDeTorneo(fase) {
   const finalPartido = todosLosPartidosCache.find(
     p => p.fase === fase && p.rondaCalculada === "Final" && p.estado === "STATUS_FULL_TIME"
@@ -699,10 +637,8 @@ function renderTablaAnual() {
 
   const directos = new Map();
   Object.entries(campeonesCopasCache).forEach(([eq, motivo]) => directos.set(eq.toLowerCase(), motivo));
-
   const campApertura = obtenerCampeonDeTorneo("apertura");
   if (campApertura) directos.set(campApertura.toLowerCase(), "Camp. Apertura");
-
   const campClausura = obtenerCampeonDeTorneo("clausura");
   if (campClausura) directos.set(campClausura.toLowerCase(), "Camp. Clausura");
 
@@ -717,10 +653,7 @@ function renderTablaAnual() {
   const idDescensoPromedio = obtenerEquipoDescensoPromedio();
   let idDescensoAnual = null;
   for (let i = listaAnual.length - 1; i >= 0; i--) {
-    if (listaAnual.at(i).id !== idDescensoPromedio) {
-      idDescensoAnual = listaAnual.at(i).id;
-      break;
-    }
+    if (listaAnual.at(i).id !== idDescensoPromedio) { idDescensoAnual = listaAnual.at(i).id; break; }
   }
 
   let cuposLibAnual = 3;
@@ -730,9 +663,7 @@ function renderTablaAnual() {
   cont.innerHTML = `
     <div class="titulo-seccion">TABLA GENERAL ANUAL ${anioActivo} (COPAS ${anioCopa} Y DESCENSO)</div>
     <table>
-      <thead>
-        <tr><th>#</th><th style="text-align:left;">Equipo</th><th>Pts</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th style="text-align:left;">Destino</th></tr>
-      </thead>
+      <thead><tr><th>#</th><th style="text-align:left;">Equipo</th><th>Pts</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th style="text-align:left;">Destino</th></tr></thead>
       <tbody>
         ${listaAnual.map((eq, idx) => {
           const pos = idx + 1;
@@ -740,38 +671,13 @@ function renderTablaAnual() {
           let bordeEstado = "";
           let etiquetaDestino = "";
 
-          if (eq.id === idDescensoAnual) {
-            bordeEstado = "border-left: 3px solid #f43f5e;";
-            etiquetaDestino = `<span style="color:#f43f5e; font-weight:700; font-size:11px;">DESCENSO · Tabla Anual</span>`;
-          } else if (eq.id === idDescensoPromedio) {
-            bordeEstado = "border-left: 3px solid #fb7185;";
-            etiquetaDestino = `<span style="color:#fb7185; font-weight:600; font-size:11px;">Desciende por Promedio</span>`;
-          } else if (motivoDirecto) {
-            bordeEstado = "border-left: 3px solid #10b981;";
-            etiquetaDestino = `<span style="color:#10b981; font-weight:700; font-size:11px;">LIB · ${motivoDirecto}</span>`;
-          } else if (cuposLibAnual > 0) {
-            bordeEstado = "border-left: 3px solid #10b981;";
-            etiquetaDestino = `<span style="color:#10b981; font-weight:700; font-size:11px;">LIB · Tabla Anual</span>`;
-            cuposLibAnual--;
-          } else if (cuposSudAnual > 0) {
-            bordeEstado = "border-left: 3px solid #38bdf8;";
-            etiquetaDestino = `<span style="color:#38bdf8; font-weight:700; font-size:11px;">SUD · Tabla Anual</span>`;
-            cuposSudAnual--;
-          }
+          if (eq.id === idDescensoAnual) { bordeEstado = "border-left: 3px solid #f43f5e;"; etiquetaDestino = `<span style="color:#f43f5e; font-weight:700; font-size:11px;">DESCENSO · Tabla Anual</span>`; }
+          else if (eq.id === idDescensoPromedio) { bordeEstado = "border-left: 3px solid #fb7185;"; etiquetaDestino = `<span style="color:#fb7185; font-weight:600; font-size:11px;">Desciende por Promedio</span>`; }
+          else if (motivoDirecto) { bordeEstado = "border-left: 3px solid #10b981;"; etiquetaDestino = `<span style="color:#10b981; font-weight:700; font-size:11px;">LIB · ${motivoDirecto}</span>`; }
+          else if (cuposLibAnual > 0) { bordeEstado = "border-left: 3px solid #10b981;"; etiquetaDestino = `<span style="color:#10b981; font-weight:700; font-size:11px;">LIB · Tabla Anual</span>`; cuposLibAnual--; }
+          else if (cuposSudAnual > 0) { bordeEstado = "border-left: 3px solid #38bdf8;"; etiquetaDestino = `<span style="color:#38bdf8; font-weight:700; font-size:11px;">SUD · Tabla Anual</span>`; cuposSudAnual--; }
 
-          return `
-            <tr>
-              <td style="${bordeEstado} font-weight:700;">${pos}</td>
-              <td class="nom-eq"><img src="${eq.escudo}" alt=""> ${eq.nombre}</td>
-              <td style="font-weight:bold; color:#10b981;">${eq.pts}</td>
-              <td>${eq.pj}</td>
-              <td>${eq.g}</td>
-              <td>${eq.e}</td>
-              <td>${eq.p}</td>
-              <td>${eq.dg > 0 ? "+" + eq.dg : eq.dg}</td>
-              <td style="text-align:left;">${etiquetaDestino}</td>
-            </tr>
-          `;
+          return `<tr><td style="${bordeEstado} font-weight:700;">${pos}</td><td class="nom-eq"><img src="${eq.escudo}" alt=""> ${eq.nombre}</td><td style="font-weight:bold; color:#10b981;">${eq.pts}</td><td>${eq.pj}</td><td>${eq.g}</td><td>${eq.e}</td><td>${eq.p}</td><td>${eq.dg > 0 ? "+" + eq.dg : eq.dg}</td><td style="text-align:left;">${etiquetaDestino}</td></tr>`;
         }).join("")}
       </tbody>
     </table>
@@ -788,19 +694,13 @@ function renderPromedios() {
   const anio1 = anioActivo - 2;
   const anio2 = anioActivo - 1;
 
-  const registrarEquipoActual = (datosPos) => {
+  const registrar = (datosPos) => {
     (datosPos?.children || new Array()).forEach(grupo => {
       (grupo.standings?.entries || new Array()).forEach(item => {
         const eq = item.team;
         const id = eq.id || eq.displayName;
         const getNum = (name) => Number((item.stats || new Array()).find(s => s.name === name)?.value || 0);
-
-        if (!equipos.has(id)) {
-          equipos.set(id, {
-            id, nombre: eq.displayName, escudo: eq.logos?.at(0)?.href || "",
-            p1: 0, pj1: 0, p2: 0, pj2: 0, p3: 0, pj3: 0
-          });
-        }
+        if (!equipos.has(id)) equipos.set(id, { id, nombre: eq.displayName, escudo: eq.logos?.at(0)?.href || "", p1: 0, pj1: 0, p2: 0, pj2: 0, p3: 0, pj3: 0 });
         const reg = equipos.get(id);
         reg.p3 += getNum("points");
         reg.pj3 += getNum("gamesPlayed");
@@ -808,12 +708,11 @@ function renderPromedios() {
     });
   };
 
-  registrarEquipoActual(posAperturaCache);
-  registrarEquipoActual(posClausuraCache);
+  registrar(posAperturaCache);
+  registrar(posClausuraCache);
 
   const sumarHistorico = (anioStr, campoPts, campoPj) => {
-    const listaTablas = historicoPromediosCache?.[anioStr] || new Array();
-    listaTablas.forEach(datosPos => {
+    (historicoPromediosCache?.[anioStr] || new Array()).forEach(datosPos => {
       (datosPos?.children || new Array()).forEach(grupo => {
         (grupo.standings?.entries || new Array()).forEach(item => {
           const eq = item.team;
@@ -834,8 +733,7 @@ function renderPromedios() {
   const tabla = Array.from(equipos.values()).map(eq => {
     const ptsTotales = eq.p1 + eq.p2 + eq.p3;
     const pjTotales = eq.pj1 + eq.pj2 + eq.pj3;
-    const prom = pjTotales > 0 ? (ptsTotales / pjTotales) : 0;
-    return { ...eq, ptsTotales, pjTotales, prom };
+    return { ...eq, ptsTotales, pjTotales, prom: pjTotales > 0 ? ptsTotales / pjTotales : 0 };
   }).sort((a, b) => (b.prom !== a.prom ? b.prom - a.prom : b.ptsTotales - a.ptsTotales));
 
   if (tabla.length === 0) {
@@ -846,36 +744,18 @@ function renderPromedios() {
   cont.innerHTML = `
     <div class="titulo-seccion">TABLA DE PROMEDIOS ${anioActivo} (TEMPORADAS ${anio1} · ${anio2} · ${anioActivo})</div>
     <table>
-      <thead>
-        <tr><th>#</th><th style="text-align:left;">Equipo</th><th>${anio1}</th><th>${anio2}</th><th>${anioActivo}</th><th>Pts</th><th>PJ</th><th>Prom</th></tr>
-      </thead>
+      <thead><tr><th>#</th><th style="text-align:left;">Equipo</th><th>${anio1}</th><th>${anio2}</th><th>${anioActivo}</th><th>Pts</th><th>PJ</th><th>Prom</th></tr></thead>
       <tbody>
         ${tabla.map((eq, idx) => {
           const pos = idx + 1;
-          const esDescenso = pos === tabla.length;
-          const bordeDescenso = esDescenso ? "border-left: 3px solid #f43f5e;" : "";
-          const colorProm = esDescenso ? "#f43f5e" : "#10b981";
-          return `
-            <tr>
-              <td style="${bordeDescenso} font-weight:700;">${pos}</td>
-              <td class="nom-eq"><img src="${eq.escudo}" alt=""> ${eq.nombre}</td>
-              <td style="color:#94a3b8;">${eq.pj1 > 0 ? eq.p1 : "-"}</td>
-              <td style="color:#94a3b8;">${eq.pj2 > 0 ? eq.p2 : "-"}</td>
-              <td>${eq.p3}</td>
-              <td style="font-weight:700;">${eq.ptsTotales}</td>
-              <td>${eq.pjTotales}</td>
-              <td style="font-weight:800; color:${colorProm};">${eq.prom.toFixed(3)}</td>
-            </tr>
-          `;
+          const esDesc = pos === tabla.length;
+          return `<tr><td style="${esDesc ? "border-left: 3px solid #f43f5e;" : ""} font-weight:700;">${pos}</td><td class="nom-eq"><img src="${eq.escudo}" alt=""> ${eq.nombre}</td><td style="color:#94a3b8;">${eq.pj1 > 0 ? eq.p1 : "-"}</td><td style="color:#94a3b8;">${eq.pj2 > 0 ? eq.p2 : "-"}</td><td>${eq.p3}</td><td style="font-weight:700;">${eq.ptsTotales}</td><td>${eq.pjTotales}</td><td style="font-weight:800; color:${esDesc ? "#f43f5e" : "#10b981"};">${eq.prom.toFixed(3)}</td></tr>`;
         }).join("")}
       </tbody>
     </table>
-    <div style="font-size:11px; color:#64748b; padding:4px 2px;">
-      <span><strong style="color:#f43f5e;">▎</strong> Zona de Descenso por Promedio</span>
-    </div>
+    <div style="font-size:11px; color:#64748b; padding:4px 2px;"><span><strong style="color:#f43f5e;">▎</strong> Zona de Descenso por Promedio</span></div>
   `;
 }
-
 function cambiarVista(vista, btn) {
   document.querySelectorAll(".sub-tab").forEach(t => t.classList.remove("active"));
   document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
@@ -883,11 +763,8 @@ function cambiarVista(vista, btn) {
   document.getElementById(`vista-${vista}`).classList.add("active");
 }
 
-function forzarActualizacion() {
-  cargarTodo();
-}
+function forzarActualizacion() { cargarTodo(); }
 
-// SECTOR ESTADÍSTICAS POR EQUIPO Y JUGADOR
 let backupPorAnioCache = {};
 let ligaStatsActiva = "arg";
 let temporadaStatsActiva = "";
@@ -897,12 +774,9 @@ let condicionLocaliaStats = "todos";
 async function abrirSectorEstadisticas(btn) {
   document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
-
   configurarSubTabs("", "", false);
   document.getElementById("titulo-torneo-activo").textContent = "Estadísticas - Por Equipo y Jugador";
-  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
-  document.getElementById("vista-estadisticas").classList.add("active");
-
+  mostrarVistaUnica("vista-estadisticas");
   await cambiarLigaStats(document.getElementById("stats-liga")?.value || "arg");
 }
 
@@ -920,10 +794,7 @@ async function cambiarLigaStats(liga) {
   await cargarTemporadaStats(temporadaStatsActiva);
 }
 
-async function cambiarTemporadaStats(anio) {
-  temporadaStatsActiva = anio;
-  await cargarTemporadaStats(anio);
-}
+async function cambiarTemporadaStats(anio) { temporadaStatsActiva = anio; await cargarTemporadaStats(anio); }
 
 async function cargarTemporadaStats(anio) {
   const selectEq = document.getElementById("stats-equipo");
@@ -934,159 +805,80 @@ async function cargarTemporadaStats(anio) {
     if (ligaStatsActiva === "eng") {
       try {
         const res = await fetch(`data/backup/premier_${anio}.json?v=${Date.now()}`);
-        const data = await res.json();
-        backupPorAnioCache[claveCache] = Object.values(data.partidos || {}).map(p => ({ ...p, competicion_nombre: "Premier League" }));
-      } catch (e) {
-        backupPorAnioCache[claveCache] = new Array();
-      }
+        backupPorAnioCache[claveCache] = Object.values((await res.json()).partidos || {}).map(p => ({ ...p, competicion_nombre: "Premier League" }));
+      } catch (e) { backupPorAnioCache[claveCache] = new Array(); }
     } else {
       const [resLiga, resCopa] = await Promise.all([
         fetch(`data/backup/partidos_${anio}.json?v=${Date.now()}`).then(r => r.json()).catch(() => ({ partidos: {} })),
         fetch(`data/backup/copa_argentina_${anio}.json?v=${Date.now()}`).then(r => r.json()).catch(() => ({ partidos: {} }))
       ]);
-      const listaLiga = Object.values(resLiga.partidos || {});
-      const listaCopa = Object.values(resCopa.partidos || {}).map(p => ({ ...p, competicion_nombre: "Copa Argentina" }));
-      backupPorAnioCache[claveCache] = [...listaLiga, ...listaCopa];
+      backupPorAnioCache[claveCache] = [
+        ...Object.values(resLiga.partidos || {}),
+        ...Object.values(resCopa.partidos || {}).map(p => ({ ...p, competicion_nombre: "Copa Argentina" }))
+      ];
     }
   }
 
   competicionesActivasStats.clear();
-  const partidos = backupPorAnioCache[claveCache];
   const setEquipos = new Set();
-  partidos.forEach(p => {
-    if (p.local?.nombre) setEquipos.add(p.local.nombre);
-    if (p.visitante?.nombre) setEquipos.add(p.visitante.nombre);
-  });
-
+  backupPorAnioCache[claveCache].forEach(p => { if (p.local?.nombre) setEquipos.add(p.local.nombre); if (p.visitante?.nombre) setEquipos.add(p.visitante.nombre); });
   const listaEquipos = Array.from(setEquipos).sort((a, b) => a.localeCompare(b));
-  if (listaEquipos.length === 0) {
-    selectEq.innerHTML = `<option value="">Sin datos en ${anio}</option>`;
-    document.getElementById("resumen-equipo-cards").innerHTML = "No hay partidos guardados en esta temporada aún.";
-    document.getElementById("tbody-stats-jugadores").innerHTML = "";
-    return;
-  }
-
-  const eqPrevio = selectEq.value;
-  selectEq.innerHTML = listaEquipos.map(eq => `<option value="${eq}">${eq}</option>`).join("");
-  if (eqPrevio && listaEquipos.includes(eqPrevio)) selectEq.value = eqPrevio;
-
+  selectEq.innerHTML = listaEquipos.length > 0 ? listaEquipos.map(eq => `<option value="${eq}">${eq}</option>`).join("") : `<option value="">Sin datos</option>`;
   renderDetalleEquipoStats();
 }
-
-function obtenerNombreCompeticion(p) {
-  if (p.competicion_nombre) return p.competicion_nombre;
-  if (p.fase === "apertura") return "Torneo Apertura";
-  if (p.fase === "clausura") return "Torneo Clausura";
-  return "Liga Profesional";
-}
-
-function toggleCompeticionStats(comp) {
-  if (competicionesActivasStats.has(comp)) {
-    if (competicionesActivasStats.size > 1) competicionesActivasStats.delete(comp);
-  } else {
-    competicionesActivasStats.add(comp);
-  }
-  renderDetalleEquipoStats();
-}
-
-function cambiarCondicionStats(cond) {
-  condicionLocaliaStats = cond;
-  renderDetalleEquipoStats();
-}
+function obtenerNombreCompeticion(p) { return p.competicion_nombre || (p.fase === "apertura" ? "Torneo Apertura" : "Torneo Clausura"); }
+function toggleCompeticionStats(comp) { if (competicionesActivasStats.has(comp)) { if (competicionesActivasStats.size > 1) competicionesActivasStats.delete(comp); } else competicionesActivasStats.add(comp); renderDetalleEquipoStats(); }
+function cambiarCondicionStats(cond) { condicionLocaliaStats = cond; renderDetalleEquipoStats(); }
 
 function renderDetalleEquipoStats() {
   const equipo = document.getElementById("stats-equipo").value;
-  const claveCache = `${ligaStatsActiva}_${temporadaStatsActiva}`;
-  const todosPartidos = backupPorAnioCache[claveCache] || new Array();
-
-  const partidosDelEquipo = todosPartidos.filter(
-    p => p.estado === "STATUS_FULL_TIME" && (p.local?.nombre === equipo || p.visitante?.nombre === equipo)
-  );
+  const todosPartidos = backupPorAnioCache[`${ligaStatsActiva}_${temporadaStatsActiva}`] || new Array();
+  const partidosEq = todosPartidos.filter(p => p.estado === "STATUS_FULL_TIME" && (p.local?.nombre === equipo || p.visitante?.nombre === equipo));
 
   const setComps = new Set();
-  partidosDelEquipo.forEach(p => setComps.add(obtenerNombreCompeticion(p)));
+  partidosEq.forEach(p => setComps.add(obtenerNombreCompeticion(p)));
   const listaComps = Array.from(setComps);
-  if (competicionesActivasStats.size === 0 || !listaComps.some(c => competicionesActivasStats.has(c))) {
-    competicionesActivasStats = new Set(listaComps);
-  }
+  if (competicionesActivasStats.size === 0 || !listaComps.some(c => competicionesActivasStats.has(c))) competicionesActivasStats = new Set(listaComps);
 
   const contFiltros = document.getElementById("filtros-competiciones-stats");
   if (contFiltros) {
-    const chipsComps = listaComps.map(c => {
-      const act = competicionesActivasStats.has(c) ? "activo" : "";
-      return `<button class="chip-filtro ${act}" onclick="toggleCompeticionStats('${c}')">${act ? "✓ " : ""}${c}</button>`;
-    }).join("");
-    const chipsCond = [
-      { id: "todos", label: "Todos" },
-      { id: "local", label: "Solo Local" },
-      { id: "visitante", label: "Solo Visitante" }
-    ].map(c => {
-      const act = condicionLocaliaStats === c.id ? "activo" : "";
-      return `<button class="chip-filtro ${act}" onclick="cambiarCondicionStats('${c.id}')">${c.label}</button>`;
-    }).join("");
-
+    const chipsComps = listaComps.map(c => `<button class="chip-filtro ${competicionesActivasStats.has(c) ? "activo" : ""}" onclick="toggleCompeticionStats('${c}')">${competicionesActivasStats.has(c) ? "✓ " : ""}${c}</button>`).join("");
+    const chipsCond = [{ id: "todos", label: "Todos" }, { id: "local", label: "Solo Local" }, { id: "visitante", label: "Solo Visitante" }].map(c => `<button class="chip-filtro ${condicionLocaliaStats === c.id ? "activo" : ""}" onclick="cambiarCondicionStats('${c.id}')">${c.label}</button>`).join("");
     contFiltros.innerHTML = `<span style="font-size:11px; color:#64748b; font-weight:700;">Torneos:</span> ${chipsComps} <span style="font-size:11px; color:#64748b; font-weight:700; margin-left:8px;">Condición:</span> ${chipsCond}`;
   }
 
   document.getElementById("titulo-stats-equipo").textContent = `RESUMEN DEL EQUIPO · ${equipo.toUpperCase()} (${temporadaStatsActiva})`;
   document.getElementById("titulo-stats-jugadores").textContent = `PLANTEL Y ESTADÍSTICAS INDIVIDUALES · ${equipo.toUpperCase()}`;
 
-  const eqStats = {
-    pj: 0, golesFavor: 0, golesContra: 0, corners: 0, tiros: 0, tirosArco: 0,
-    tirosBloq: 0, offsides: 0, foulsCom: 0, amarillas: 0, rojas: 0, atajadas: 0
-  };
+  const eqStats = { pj: 0, golesFavor: 0, golesContra: 0, corners: 0, tiros: 0, tirosArco: 0, tirosBloq: 0, offsides: 0, foulsCom: 0, amarillas: 0, rojas: 0, atajadas: 0 };
   const jugadoresMap = new Map();
 
-  partidosDelEquipo.forEach(p => {
+  partidosEq.forEach(p => {
     const esLocal = p.local?.nombre === equipo;
     if (!competicionesActivasStats.has(obtenerNombreCompeticion(p))) return;
-    if (condicionLocaliaStats === "local" && !esLocal) return;
-    if (condicionLocaliaStats === "visitante" && esLocal) return;
+    if ((condicionLocaliaStats === "local" && !esLocal) || (condicionLocaliaStats === "visitante" && esLocal)) return;
 
     eqStats.pj += 1;
     eqStats.golesFavor += Number(esLocal ? p.local.goles : p.visitante.goles) || 0;
     eqStats.golesContra += Number(esLocal ? p.visitante.goles : p.local.goles) || 0;
-
     const stEq = p.stats_equipos?.[equipo] || {};
-    eqStats.corners += Number(stEq.corners) || 0;
-    eqStats.tiros += Number(stEq.tiros_totales) || 0;
-    eqStats.tirosArco += Number(stEq.tiros_al_arco) || 0;
-    eqStats.tirosBloq += Number(stEq.tiros_bloqueados) || 0;
-    eqStats.offsides += Number(stEq.offsides) || 0;
-    eqStats.foulsCom += Number(stEq.fouls_cometidos) || 0;
-    eqStats.amarillas += Number(stEq.amarillas) || 0;
-    eqStats.rojas += Number(stEq.rojas) || 0;
-    eqStats.atajadas += Number(stEq.atajadas) || 0;
+    eqStats.corners += Number(stEq.corners) || 0; eqStats.tiros += Number(stEq.tiros_totales) || 0; eqStats.tirosArco += Number(stEq.tiros_al_arco) || 0;
+    eqStats.tirosBloq += Number(stEq.tiros_bloqueados) || 0; eqStats.offsides += Number(stEq.offsides) || 0; eqStats.foulsCom += Number(stEq.fouls_cometidos) || 0;
+    eqStats.amarillas += Number(stEq.amarillas) || 0; eqStats.rojas += Number(stEq.rojas) || 0; eqStats.atajadas += Number(stEq.atajadas) || 0;
 
     (p.jugadores || new Array()).forEach(j => {
       if (j.equipo !== equipo) return;
-      const nom = j.jugador;
-      if (!jugadoresMap.has(nom)) {
-        jugadoresMap.set(nom, {
-          nombre: nom, posicion: j.posicion || "-", pj: 0, goles: 0, asistencias: 0,
-          tiros: 0, tirosArco: 0, tirosBloq: 0, corners: 0, offsides: 0,
-          foulCom: 0, foulRec: 0, amarillas: 0, rojas: 0, atajadas: 0
-        });
-      }
-      const reg = jugadoresMap.get(nom);
+      if (!jugadoresMap.has(j.jugador)) jugadoresMap.set(j.jugador, { nombre: j.jugador, posicion: j.posicion || "-", pj: 0, goles: 0, asistencias: 0, tiros: 0, tirosArco: 0, tirosBloq: 0, corners: 0, offsides: 0, foulCom: 0, foulRec: 0, amarillas: 0, rojas: 0, atajadas: 0 });
+      const reg = jugadoresMap.get(j.jugador);
       if (j.posicion) reg.posicion = j.posicion;
-      reg.pj += 1;
-      reg.goles += Number(j.goles) || 0;
-      reg.asistencias += Number(j.asistencias) || 0;
-      reg.tiros += Number(j.tiros) || 0;
-      reg.tirosArco += Number(j.tiros_al_arco) || 0;
-      reg.tirosBloq += Number(j.tiros_bloqueados) || 0;
-      reg.corners += Number(j.corners) || 0;
-      reg.offsides += Number(j.offsides) || 0;
-      reg.foulCom += Number(j.foul_cometido) || 0;
-      reg.foulRec += Number(j.foul_recibido) || 0;
-      reg.amarillas += Number(j.amarillas) || 0;
-      reg.rojas += Number(j.rojas) || 0;
-      reg.atajadas += Number(j.atajadas) || 0;
+      reg.pj += 1; reg.goles += Number(j.goles) || 0; reg.asistencias += Number(j.asistencias) || 0; reg.tiros += Number(j.tiros) || 0;
+      reg.tirosArco += Number(j.tiros_al_arco) || 0; reg.tirosBloq += Number(j.tiros_bloqueados) || 0; reg.corners += Number(j.corners) || 0;
+      reg.offsides += Number(j.offsides) || 0; reg.foulCom += Number(j.foul_cometido) || 0; reg.foulRec += Number(j.foul_recibido) || 0;
+      reg.amarillas += Number(j.amarillas) || 0; reg.rojas += Number(j.rojas) || 0; reg.atajadas += Number(j.atajadas) || 0;
     });
   });
 
-  const prom = (val) => (eqStats.pj > 0 ? (val / eqStats.pj).toFixed(2) : "0.00");
+  const prom = (v) => (eqStats.pj > 0 ? (v / eqStats.pj).toFixed(2) : "0.00");
   const tarjetas = [
     { label: "Partidos Jugados", val: eqStats.pj, sub: `${eqStats.golesFavor} GF / ${eqStats.golesContra} GC` },
     { label: "Goles a Favor", val: eqStats.golesFavor, sub: `Prom: ${prom(eqStats.golesFavor)} / part` },
@@ -1100,22 +892,17 @@ function renderDetalleEquipoStats() {
     { label: "Rojas", val: eqStats.rojas, sub: `Prom: ${prom(eqStats.rojas)} / part` },
     { label: "Atajadas", val: eqStats.atajadas, sub: `Prom: ${prom(eqStats.atajadas)} / part` }
   ];
-
   document.getElementById("resumen-equipo-cards").innerHTML = tarjetas.map(t => `<div class="stat-box"><div class="stat-box-label">${t.label}</div><div class="stat-box-val">${t.val}</div><div class="stat-box-prom">${t.sub}</div></div>`).join("");
 
-  const listaJugadores = Array.from(jugadoresMap.values()).sort((a, b) => {
-    if (b.goles !== a.goles) return b.goles - a.goles;
-    if (b.asistencias !== a.asistencias) return b.asistencias - a.asistencias;
-    return b.pj - a.pj;
-  });
-
+  const listaJug = Array.from(jugadoresMap.values()).sort((a, b) => (b.goles !== a.goles ? b.goles - a.goles : b.pj - a.pj));
   const tbody = document.getElementById("tbody-stats-jugadores");
-  if (listaJugadores.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="15" style="padding:14px; color:#64748b;">Aún no hay planillas individuales cargadas para este equipo.</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = listaJugadores.map(j => `<tr><td style="text-align:left; font-weight:700; color:#f1f5f9;">${j.nombre}</td><td style="color:#64748b; font-size:11px;">${j.posicion}</td><td>${j.pj}</td><td style="color:#10b981; font-weight:800;">${j.goles}</td><td style="color:#38bdf8; font-weight:700;">${j.asistencias}</td><td>${j.tiros}</td><td>${j.tirosArco}</td><td>${j.tirosBloq}</td><td>${j.corners}</td><td>${j.offsides}</td><td>${j.foulCom}</td><td>${j.foulRec}</td><td style="color:#facc15; font-weight:700;">${j.amarillas}</td><td style="color:#f43f5e; font-weight:700;">${j.rojas}</td><td style="color:#a855f7; font-weight:700;">${j.atajadas}</td></tr>`).join("");
+  tbody.innerHTML = listaJug.length === 0
+    ? `<tr><td colspan="15" style="padding:14px; color:#64748b;">Aún no hay planillas individuales cargadas para este equipo.</td></tr>`
+    : listaJug.map(j => `<tr><td style="text-align:left; font-weight:700; color:#f1f5f9;">${j.nombre}</td><td style="color:#64748b; font-size:11px;">${j.posicion}</td><td>${j.pj}</td><td style="color:#10b981; font-weight:800;">${j.goles}</td><td style="color:#38bdf8; font-weight:700;">${j.asistencias}</td><td>${j.tiros}</td><td>${j.tirosArco}</td><td>${j.tirosBloq}</td><td>${j.corners}</td><td>${j.offsides}</td><td>${j.foulCom}</td><td>${j.foulRec}</td><td style="color:#facc15; font-weight:700;">${j.amarillas}</td><td style="color:#f43f5e; font-weight:700;">${j.rojas}</td><td style="color:#a855f7; font-weight:700;">${j.atajadas}</td></tr>`).join("");
 }
 
 cargarTodo();
+
+
+
+
