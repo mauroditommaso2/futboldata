@@ -1176,4 +1176,82 @@ renderDetalleEquipoStats = function() {
   _renderDetalleOriginal();
   backupPorAnioCache[temporadaStatsActiva] = todosPartidos;
 };
+let copaArgentinaPartidosCache = null;
+
+function asignarRondasCopaArgentina(partidos) {
+  // 32avos (32 partidos), 16avos (16), Octavos (8), Cuartos (4), Semifinal (2), Final (1)
+  partidos.forEach((p, idx) => {
+    if (idx < 32) p.rondaCalculada = "32avos de Final";
+    else if (idx < 48) p.rondaCalculada = "16avos de Final";
+    else if (idx < 56) p.rondaCalculada = "Octavos de Final";
+    else if (idx < 60) p.rondaCalculada = "Cuartos de Final";
+    else if (idx < 62) p.rondaCalculada = "Semifinal";
+    else p.rondaCalculada = "Final";
+  });
+}
+
+async function seleccionarCopaArgentina(btn) {
+  faseActual = "copa_argentina";
+  document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+
+  // Mostrar solo Partidos (es torneo eliminación directa sin tabla de posiciones)
+  document.getElementById("barra-sub-tabs").style.display = "none";
+  document.getElementById("titulo-torneo-activo").textContent = `Fútbol Argentino - Copa Argentina ${anioActivo}`;
+
+  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+  document.getElementById("vista-partidos").classList.add("active");
+
+  if (!copaArgentinaPartidosCache) {
+    try {
+      const res = await fetch(`data/backup/copa_argentina_${anioActivo}.json?v=${Date.now()}`);
+      const data = await res.json();
+      copaArgentinaPartidosCache = Object.values(data.partidos || {}).sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
+      asignarRondasCopaArgentina(copaArgentinaPartidosCache);
+    } catch (e) {
+      copaArgentinaPartidosCache = [];
+    }
+  }
+
+  const setFechas = new Set();
+  copaArgentinaPartidosCache.forEach(p => setFechas.add(p.rondaCalculada));
+  fechasDisponibles = Array.from(setFechas);
+
+  const select = document.getElementById("selector-fecha");
+  select.innerHTML = fechasDisponibles.map(f => `<option value="${f}">${f}</option>`).join("");
+  fechaSeleccionada = fechasDisponibles.at(-1) || "";
+  select.value = fechaSeleccionada;
+
+  renderPartidosDeFechaSeleccionada();
+}
+
+// Conectar Copa Argentina en la navegación de fechas
+const _renderFechaConPremier = renderPartidosDeFechaSeleccionada;
+renderPartidosDeFechaSeleccionada = function() {
+  if (faseActual === "copa_argentina") {
+    document.getElementById("titulo-lista-partidos").textContent = `COPA ARGENTINA ${anioActivo} · ${fechaSeleccionada.toUpperCase()}`;
+    const filtrados = (copaArgentinaPartidosCache || []).filter(p => p.rondaCalculada === fechaSeleccionada);
+    renderPartidos(filtrados, "lista-partidos");
+    return;
+  }
+  _renderFechaConPremier();
+};
+
+// Unir Liga Profesional + Copa Argentina cuando se consulta un equipo argentino en Estadísticas
+const _cargarTempConPremier = cargarTemporadaStats;
+cargarTemporadaStats = async function(anio) {
+  if (ligaStatsActiva === "arg") {
+    try {
+      const [resLiga, resCopa] = await Promise.all([
+        fetch(`data/backup/partidos_${anio}.json?v=${Date.now()}`).then(r => r.json()).catch(() => ({ partidos: {} })),
+        fetch(`data/backup/copa_argentina_${anio}.json?v=${Date.now()}`).then(r => r.json()).catch(() => ({ partidos: {} }))
+      ]);
+      const listaLiga = Object.values(resLiga.partidos || {});
+      const listaCopa = Object.values(resCopa.partidos || {}).map(p => ({ ...p, competicion_nombre: "Copa Argentina" }));
+      backupPorAnioCache[anio] = [...listaLiga, ...listaCopa];
+      competicionesActivasStats.clear();
+    } catch (e) {}
+  }
+  await _cargarTempConPremier(anio);
+};
 
