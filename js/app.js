@@ -95,7 +95,7 @@ function configurarSubTabs(textoTab1, textoTab2, mostrar) {
     return;
   }
   subTabs.style.display = "flex";
-  const botones = subTabs.querySelectorAll(".sub-tab");
+  const botones = Array.from(subTabs.querySelectorAll(".sub-tab"));
   if (botones.length >= 2) {
     botones.at(0).textContent = textoTab1;
     botones.at(1).textContent = textoTab2;
@@ -132,7 +132,7 @@ function seleccionarFase(fase, btn) {
   const nombreFase = fase === "apertura" ? `Torneo Apertura ${anioActivo}` : `Torneo Clausura ${anioActivo}`;
   document.getElementById("titulo-torneo-activo").textContent = `Primera División - ${nombreFase}`;
 
-  const botones = document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab");
+  const botones = Array.from(document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab"));
   const esPosiciones = botones.at(1)?.classList.contains("active");
   mostrarVistaUnica(esPosiciones ? "vista-posiciones" : "vista-partidos");
 
