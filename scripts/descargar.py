@@ -211,7 +211,7 @@ def main():
 
     # Descargar tablas históricas 2024 y 2025 para calcular Promedios (2024 + 2025 + 2026)
     historico_promedios = {}
-    for anio in:
+    for anio in range(2024, 2026):
         historico_promedios[str(anio)] = []
         for st in range(1, 5):
             try:
