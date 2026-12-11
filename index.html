@@ -34,6 +34,13 @@
           • Promedios
         </button>
       </div>
+      <div class="menu-grupo" style="border-top: 1px solid #1e242d;">
+        <div class="menu-titulo">📊 ESTADÍSTICAS</div>
+        <button class="menu-item sub-item" onclick="abrirSectorEstadisticas(this)">
+          • Por Equipo y Jugador
+        </button>
+      </div>
+
     </aside>
 
     <!-- CONTENIDO PRINCIPAL -->
@@ -76,6 +83,46 @@
       <section id="vista-promedios" class="vista">
         <div id="contenedor-promedios">Cargando promedios...</div>
       </section>
+            <!-- VISTA ESTADÍSTICAS POR EQUIPO Y JUGADOR -->
+      <section id="vista-estadisticas" class="vista">
+        <div class="barra-fechas" style="justify-content: flex-start; flex-wrap: wrap;">
+          <label style="color:#94a3b8; font-weight:700;">Temporada:</label>
+          <select id="stats-temporada" onchange="cambiarTemporadaStats(this.value)" style="max-width:120px;"></select>
+
+          <label style="color:#94a3b8; font-weight:700; margin-left:10px;">Equipo:</label>
+          <select id="stats-equipo" onchange="renderDetalleEquipoStats()" style="max-width:260px;"></select>
+        </div>
+
+        <div id="titulo-stats-equipo" class="titulo-seccion">RESUMEN DEL EQUIPO</div>
+        <div id="resumen-equipo-cards" class="stats-grid-equipo">Seleccioná un equipo...</div>
+
+        <div id="titulo-stats-jugadores" class="titulo-seccion" style="margin-top:16px;">ESTADÍSTICAS INDIVIDUALES POR JUGADOR</div>
+        <div class="tabla-scroll-x">
+          <table id="tabla-stats-jugadores">
+            <thead>
+              <tr>
+                <th style="text-align:left;">Jugador</th>
+                <th>Pos</th>
+                <th>PJ</th>
+                <th>G</th>
+                <th>A</th>
+                <th>Tiros</th>
+                <th>Al Arco</th>
+                <th>Bloq</th>
+                <th>Corn</th>
+                <th>Offs</th>
+                <th>FC</th>
+                <th>FR</th>
+                <th>TA</th>
+                <th>TR</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-stats-jugadores"></tbody>
+          </table>
+        </div>
+      </section>
+
+      
     </main>
   </div>
 
