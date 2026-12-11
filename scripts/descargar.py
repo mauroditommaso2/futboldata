@@ -31,7 +31,7 @@ def guardar_json(ruta, datos):
 def extraer_estadisticas_completas(summary_data):
     boxscore = summary_data.get("boxscore", {})
 
-    # 1. Estadísticas por EQUIPO (corners, offsides, tiros bloqueados, tiros, posesión, faltas, tarjetas)
+    # 1. Estadísticas por EQUIPO
     equipos_stats = {}
     for eq_bloque in boxscore.get("teams", []):
         eq_nombre = eq_bloque.get("team", {}).get("displayName", "")
@@ -54,7 +54,7 @@ def extraer_estadisticas_completas(summary_data):
             "raw_team": mapa_eq
         }
 
-    # 2. Estadísticas por JUGADOR (goles, asistencias, tarjetas, tiros, tiros al arco, bloqueados, offsides, fouls cometidos/recibidos)
+    # 2. Intentar extraer por JUGADOR desde boxscore.players (disponible en Europa/Copas)
     jugadores_stats = []
     for equipo_bloque in boxscore.get("players", []):
         equipo_nombre = equipo_bloque.get("team", {}).get("displayName", "")
@@ -85,7 +85,71 @@ def extraer_estadisticas_completas(summary_data):
                 "raw_stats": metricas
             })
 
+    # 3. Respaldo para Fútbol Argentino: armar planilla desde rosters + keyEvents
+    if not jugadores_stats:
+        mapa_jug = {}
+        for roster_eq in summary_data.get("rosters", []):
+            eq_nombre = roster_eq.get("team", {}).get("displayName", "")
+            for entry in roster_eq.get("roster", []):
+                info = entry.get("athlete", {})
+                aid = str(info.get("id", ""))
+                nom = info.get("displayName", "")
+                if not nom:
+                    continue
+                es_titular = entry.get("starter", False)
+                entro = entry.get("subbedIn", False)
+                if not es_titular and not entro:
+                    continue
+
+                # Extraer stats individuales si vienen dentro de entry.stats
+                s_map = {}
+                for st in entry.get("stats", []):
+                    s_map[st.get("name", "")] = st.get("displayValue", "0")
+
+                mapa_jug[aid or nom] = {
+                    "equipo": eq_nombre,
+                    "jugador": nom,
+                    "titular": es_titular,
+                    "posicion": entry.get("position", {}).get("abbreviation", ""),
+                    "goles": s_map.get("totalGoals", "0"),
+                    "asistencias": s_map.get("goalAssists", "0"),
+                    "amarillas": s_map.get("yellowCards", "0"),
+                    "rojas": s_map.get("redCards", "0"),
+                    "corners": s_map.get("wonCorners", "0"),
+                    "tiros": s_map.get("totalShots", "0"),
+                    "tiros_al_arco": s_map.get("shotsOnTarget", "0"),
+                    "tiros_bloqueados": s_map.get("blockedShots", "0"),
+                    "offsides": s_map.get("offsides", "0"),
+                    "foul_cometido": s_map.get("foulsCommitted", "0"),
+                    "foul_recibido": s_map.get("foulsSuffered", "0"),
+                    "raw_stats": s_map
+                }
+
+        # Cruzar goles, asistencias y tarjetas desde keyEvents del partido
+        for ev in summary_data.get("keyEvents", []):
+            tipo = ev.get("type", {}).get("type", "").lower()
+            texto = ev.get("text", "").lower()
+            participantes = ev.get("participants", [])
+            for idx_p, part in enumerate(participantes):
+                aid = str(part.get("athlete", {}).get("id", ""))
+                nom = part.get("athlete", {}).get("displayName", "")
+                clave = aid if aid in mapa_jug else nom
+                if clave not in mapa_jug:
+                    continue
+                if "goal" in tipo and "own" not in tipo:
+                    if idx_p == 0:
+                        mapa_jug[clave]["goles"] = str(int(mapa_jug[clave]["goles"]) + 1)
+                    elif idx_p == 1 or "assist" in texto:
+                        mapa_jug[clave]["asistencias"] = str(int(mapa_jug[clave]["asistencias"]) + 1)
+                elif "yellow" in tipo:
+                    mapa_jug[clave]["amarillas"] = str(int(mapa_jug[clave]["amarillas"]) + 1)
+                elif "red" in tipo:
+                    mapa_jug[clave]["rojas"] = str(int(mapa_jug[clave]["rojas"]) + 1)
+
+        jugadores_stats = list(mapa_jug.values())
+
     return equipos_stats, jugadores_stats
+
 
 def procesar_eventos(eventos, backup, partidos_lista=None):
     nuevos = 0
