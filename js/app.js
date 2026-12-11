@@ -477,6 +477,55 @@ function obtenerCampeonDeTorneo(fase) {
   if (det.includes(finalPartido.visitante.abreviatura?.toLowerCase() || "___")) return finalPartido.visitante.nombre;
   return null;
 }
+
+function obtenerEquipoDescensoPromedio() {
+  const equipos = new Map();
+  const anio1 = anioActivo - 2;
+  const anio2 = anioActivo - 1;
+
+  const registrar = (datosPos) => {
+    (datosPos?.children || new Array()).forEach(grupo => {
+      (grupo.standings?.entries || new Array()).forEach(item => {
+        const eq = item.team;
+        const id = eq.id || eq.displayName;
+        const getNum = (name) => Number((item.stats || new Array()).find(s => s.name === name)?.value || 0);
+        if (!equipos.has(id)) {
+          equipos.set(id, { id, nombre: eq.displayName, pts: 0, pj: 0 });
+        }
+        const reg = equipos.get(id);
+        reg.pts += getNum("points");
+        reg.pj += getNum("gamesPlayed");
+      });
+    });
+  };
+
+  registrar(posAperturaCache);
+  registrar(posClausuraCache);
+
+  [String(anio1), String(anio2)].forEach(anioStr => {
+    const listaTablas = historicoPromediosCache?.[anioStr] || new Array();
+    listaTablas.forEach(datosPos => {
+      (datosPos?.children || new Array()).forEach(grupo => {
+        (grupo.standings?.entries || new Array()).forEach(item => {
+          const eq = item.team;
+          const id = eq.id || eq.displayName;
+          if (!equipos.has(id)) return;
+          const getNum = (name) => Number((item.stats || new Array()).find(s => s.name === name)?.value || 0);
+          const reg = equipos.get(id);
+          reg.pts += getNum("points");
+          reg.pj += getNum("gamesPlayed");
+        });
+      });
+    });
+  });
+
+  const ordenados = Array.from(equipos.values())
+    .map(e => ({ ...e, prom: e.pj > 0 ? e.pts / e.pj : 0 }))
+    .sort((a, b) => (b.prom !== a.prom ? b.prom - a.prom : b.pts - a.pts));
+
+  return ordenados.length > 0 ? ordenados.at(-1).id : null;
+}
+
 function renderTablaAnual() {
   const cont = document.getElementById("contenedor-tabla-anual");
   const acumulados = new Map();
@@ -490,6 +539,7 @@ function renderTablaAnual() {
 
         if (!acumulados.has(id)) {
           acumulados.set(id, {
+            id,
             nombre: eq.displayName,
             escudo: eq.logos?.at(0)?.href || "",
             pts: 0, pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0, dg: 0
@@ -539,12 +589,22 @@ function renderTablaAnual() {
     return null;
   };
 
+  // Detectar quién desciende por Tabla Anual (si el último ya desciende por Promedios, corre al anteúltimo)
+  const idDescensoPromedio = obtenerEquipoDescensoPromedio();
+  let idDescensoAnual = null;
+  for (let i = listaAnual.length - 1; i >= 0; i--) {
+    if (listaAnual.at(i).id !== idDescensoPromedio) {
+      idDescensoAnual = listaAnual.at(i).id;
+      break;
+    }
+  }
+
   let cuposLibAnual = 3;
   let cuposSudAnual = 6;
   const anioCopa = anioActivo + 1;
 
   cont.innerHTML = `
-    <div class="titulo-seccion">TABLA GENERAL ANUAL ${anioActivo} (CLASIFICACIÓN COPAS ${anioCopa})</div>
+    <div class="titulo-seccion">TABLA GENERAL ANUAL ${anioActivo} (COPAS ${anioCopa} Y DESCENSO)</div>
     <table>
       <thead>
         <tr>
@@ -556,32 +616,38 @@ function renderTablaAnual() {
           <th>E</th>
           <th>P</th>
           <th>DG</th>
-          <th style="text-align:left;">Clasificación ${anioCopa}</th>
+          <th style="text-align:left;">Destino</th>
         </tr>
       </thead>
       <tbody>
         ${listaAnual.map((eq, idx) => {
           const pos = idx + 1;
           const motivoDirecto = buscarMotivoDirecto(eq.nombre);
-          let bordeCopa = "";
-          let etiquetaCopa = "";
+          let bordeEstado = "";
+          let etiquetaDestino = "";
 
-          if (motivoDirecto) {
-            bordeCopa = "border-left: 3px solid #10b981;";
-            etiquetaCopa = `<span style="color:#10b981; font-weight:700; font-size:11px;">LIB · ${motivoDirecto}</span>`;
+          if (eq.id === idDescensoAnual) {
+            bordeEstado = "border-left: 3px solid #f43f5e;";
+            etiquetaDestino = `<span style="color:#f43f5e; font-weight:700; font-size:11px;">DESCENSO · Tabla Anual</span>`;
+          } else if (eq.id === idDescensoPromedio) {
+            bordeEstado = "border-left: 3px solid #fb7185;";
+            etiquetaDestino = `<span style="color:#fb7185; font-weight:600; font-size:11px;">Desciende por Promedio</span>`;
+          } else if (motivoDirecto) {
+            bordeEstado = "border-left: 3px solid #10b981;";
+            etiquetaDestino = `<span style="color:#10b981; font-weight:700; font-size:11px;">LIB · ${motivoDirecto}</span>`;
           } else if (cuposLibAnual > 0) {
-            bordeCopa = "border-left: 3px solid #10b981;";
-            etiquetaCopa = `<span style="color:#10b981; font-weight:700; font-size:11px;">LIB · Tabla Anual</span>`;
+            bordeEstado = "border-left: 3px solid #10b981;";
+            etiquetaDestino = `<span style="color:#10b981; font-weight:700; font-size:11px;">LIB · Tabla Anual</span>`;
             cuposLibAnual--;
           } else if (cuposSudAnual > 0) {
-            bordeCopa = "border-left: 3px solid #38bdf8;";
-            etiquetaCopa = `<span style="color:#38bdf8; font-weight:700; font-size:11px;">SUD · Tabla Anual</span>`;
+            bordeEstado = "border-left: 3px solid #38bdf8;";
+            etiquetaDestino = `<span style="color:#38bdf8; font-weight:700; font-size:11px;">SUD · Tabla Anual</span>`;
             cuposSudAnual--;
           }
 
           return `
             <tr>
-              <td style="${bordeCopa} font-weight:700;">${pos}</td>
+              <td style="${bordeEstado} font-weight:700;">${pos}</td>
               <td class="nom-eq"><img src="${eq.escudo}" alt=""> ${eq.nombre}</td>
               <td style="font-weight:bold; color:#10b981;">${eq.pts}</td>
               <td>${eq.pj}</td>
@@ -589,15 +655,16 @@ function renderTablaAnual() {
               <td>${eq.e}</td>
               <td>${eq.p}</td>
               <td>${eq.dg > 0 ? "+" + eq.dg : eq.dg}</td>
-              <td style="text-align:left;">${etiquetaCopa}</td>
+              <td style="text-align:left;">${etiquetaDestino}</td>
             </tr>
           `;
         }).join("")}
       </tbody>
     </table>
-    <div style="font-size:11px; color:#64748b; display:flex; gap:16px; padding:4px 2px;">
+    <div style="font-size:11px; color:#64748b; display:flex; flex-wrap:wrap; gap:16px; padding:4px 2px;">
       <span><strong style="color:#10b981;">▎</strong> Copa Libertadores ${anioCopa}</span>
       <span><strong style="color:#38bdf8;">▎</strong> Copa Sudamericana ${anioCopa}</span>
+      <span><strong style="color:#f43f5e;">▎</strong> Descenso por Tabla Anual</span>
     </div>
   `;
 }
