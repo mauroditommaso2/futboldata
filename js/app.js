@@ -792,3 +792,192 @@ function forzarActualizacion() {
 }
 
 cargarTodo();
+
+let backupPorAnioCache = {};
+let temporadaStatsActiva = "";
+
+async function abrirSectorEstadisticas(btn) {
+  document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+
+  document.getElementById("barra-sub-tabs").style.display = "none";
+  document.getElementById("titulo-torneo-activo").textContent = "Estadísticas - Por Equipo y Jugador";
+
+  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+  document.getElementById("vista-estadisticas").classList.add("active");
+
+  const selectTemp = document.getElementById("stats-temporada");
+  if (selectTemp.options.length === 0) {
+    const aniosDisponibles = [];
+    for (let y = 2026; y <= anioActivo; y++) {
+      aniosDisponibles.push(String(y));
+    }
+    selectTemp.innerHTML = aniosDisponibles.reverse().map(a => `<option value="${a}">${a}</option>`).join("");
+  }
+
+  temporadaStatsActiva = selectTemp.value;
+  await cargarTemporadaStats(temporadaStatsActiva);
+}
+
+async function cambiarTemporadaStats(anio) {
+  temporadaStatsActiva = anio;
+  await cargarTemporadaStats(anio);
+}
+
+async function cargarTemporadaStats(anio) {
+  const selectEq = document.getElementById("stats-equipo");
+  selectEq.innerHTML = `<option value="">Cargando equipos...</option>`;
+
+  if (!backupPorAnioCache[anio]) {
+    try {
+      const res = await fetch(`data/backup/partidos_${anio}.json?v=${Date.now()}`);
+      const data = await res.json();
+      backupPorAnioCache[anio] = Object.values(data.partidos || {});
+    } catch (e) {
+      backupPorAnioCache[anio] = [];
+    }
+  }
+
+  const partidos = backupPorAnioCache[anio];
+  const setEquipos = new Set();
+  partidos.forEach(p => {
+    if (p.local?.nombre) setEquipos.add(p.local.nombre);
+    if (p.visitante?.nombre) setEquipos.add(p.visitante.nombre);
+  });
+
+  const listaEquipos = Array.from(setEquipos).sort((a, b) => a.localeCompare(b));
+  if (listaEquipos.length === 0) {
+    selectEq.innerHTML = `<option value="">Sin datos en ${anio}</option>`;
+    document.getElementById("resumen-equipo-cards").innerHTML = "No hay partidos guardados en esta temporada aún.";
+    document.getElementById("tbody-stats-jugadores").innerHTML = "";
+    return;
+  }
+
+  const eqPrevio = selectEq.value;
+  selectEq.innerHTML = listaEquipos.map(eq => `<option value="${eq}">${eq}</option>`).join("");
+  if (eqPrevio && listaEquipos.includes(eqPrevio)) {
+    selectEq.value = eqPrevio;
+  }
+
+  renderDetalleEquipoStats();
+}
+function renderDetalleEquipoStats() {
+  const equipo = document.getElementById("stats-equipo").value;
+  const partidos = backupPorAnioCache[temporadaStatsActiva] || [];
+
+  document.getElementById("titulo-stats-equipo").textContent = `RESUMEN DEL EQUIPO · ${equipo.toUpperCase()} (${temporadaStatsActiva})`;
+  document.getElementById("titulo-stats-jugadores").textContent = `PLANTEL Y ESTADÍSTICAS INDIVIDUALES · ${equipo.toUpperCase()}`;
+
+  const eqStats = {
+    pj: 0, golesFavor: 0, golesContra: 0,
+    corners: 0, tiros: 0, tirosArco: 0, tirosBloq: 0,
+    offsides: 0, foulsCom: 0, amarillas: 0, rojas: 0
+  };
+
+  const jugadoresMap = new Map();
+
+  partidos.forEach(p => {
+    if (p.estado !== "STATUS_FULL_TIME") return;
+    const esLocal = p.local?.nombre === equipo;
+    const esVisitante = p.visitante?.nombre === equipo;
+    if (!esLocal && !esVisitante) return;
+
+    eqStats.pj += 1;
+    eqStats.golesFavor += Number(esLocal ? p.local.goles : p.visitante.goles) || 0;
+    eqStats.golesContra += Number(esLocal ? p.visitante.goles : p.local.goles) || 0;
+
+    const stEq = p.stats_equipos?.[equipo] || {};
+    eqStats.corners += Number(stEq.corners) || 0;
+    eqStats.tiros += Number(stEq.tiros_totales) || 0;
+    eqStats.tirosArco += Number(stEq.tiros_al_arco) || 0;
+    eqStats.tirosBloq += Number(stEq.tiros_bloqueados) || 0;
+    eqStats.offsides += Number(stEq.offsides) || 0;
+    eqStats.foulsCom += Number(stEq.fouls_cometidos) || 0;
+    eqStats.amarillas += Number(stEq.amarillas) || 0;
+    eqStats.rojas += Number(stEq.rojas) || 0;
+
+    (p.jugadores || []).forEach(j => {
+      if (j.equipo !== equipo) return;
+      const nom = j.jugador;
+      if (!jugadoresMap.has(nom)) {
+        jugadoresMap.set(nom, {
+          nombre: nom,
+          posicion: j.posicion || "-",
+          pj: 0, goles: 0, asistencias: 0,
+          tiros: 0, tirosArco: 0, tirosBloq: 0,
+          corners: 0, offsides: 0,
+          foulCom: 0, foulRec: 0,
+          amarillas: 0, rojas: 0
+        });
+      }
+      const reg = jugadoresMap.get(nom);
+      if (j.posicion) reg.posicion = j.posicion;
+      reg.pj += 1;
+      reg.goles += Number(j.goles) || 0;
+      reg.asistencias += Number(j.asistencias) || 0;
+      reg.tiros += Number(j.tiros) || 0;
+      reg.tirosArco += Number(j.tiros_al_arco) || 0;
+      reg.tirosBloq += Number(j.tiros_bloqueados) || 0;
+      reg.corners += Number(j.corners) || 0;
+      reg.offsides += Number(j.offsides) || 0;
+      reg.foulCom += Number(j.foul_cometido) || 0;
+      reg.foulRec += Number(j.foul_recibido) || 0;
+      reg.amarillas += Number(j.amarillas) || 0;
+      reg.rojas += Number(j.rojas) || 0;
+    });
+  });
+
+  const prom = (val) => (eqStats.pj > 0 ? (val / eqStats.pj).toFixed(2) : "0.00");
+
+  const tarjetas = [
+    { label: "Partidos Jugados", val: eqStats.pj, sub: `${eqStats.golesFavor} GF / ${eqStats.golesContra} GC` },
+    { label: "Goles a Favor", val: eqStats.golesFavor, sub: `Prom: ${prom(eqStats.golesFavor)} / part` },
+    { label: "Corners", val: eqStats.corners, sub: `Prom: ${prom(eqStats.corners)} / part` },
+    { label: "Tiros Totales", val: eqStats.tiros, sub: `Prom: ${prom(eqStats.tiros)} / part` },
+    { label: "Tiros al Arco", val: eqStats.tirosArco, sub: `Prom: ${prom(eqStats.tirosArco)} / part` },
+    { label: "Tiros Bloqueados", val: eqStats.tirosBloq, sub: `Prom: ${prom(eqStats.tirosBloq)} / part` },
+    { label: "Offsides", val: eqStats.offsides, sub: `Prom: ${prom(eqStats.offsides)} / part` },
+    { label: "Fouls Cometidos", val: eqStats.foulsCom, sub: `Prom: ${prom(eqStats.foulsCom)} / part` },
+    { label: "Amarillas", val: eqStats.amarillas, sub: `Prom: ${prom(eqStats.amarillas)} / part` },
+    { label: "Rojas", val: eqStats.rojas, sub: `Prom: ${prom(eqStats.rojas)} / part` }
+  ];
+
+  document.getElementById("resumen-equipo-cards").innerHTML = tarjetas.map(t => `
+    <div class="stat-box">
+      <div class="stat-box-label">${t.label}</div>
+      <div class="stat-box-val">${t.val}</div>
+      <div class="stat-box-prom">${t.sub}</div>
+    </div>
+  `).join("");
+
+  const listaJugadores = Array.from(jugadoresMap.values()).sort((a, b) => {
+    if (b.goles !== a.goles) return b.goles - a.goles;
+    if (b.asistencias !== a.asistencias) return b.asistencias - a.asistencias;
+    return b.pj - a.pj;
+  });
+
+  const tbody = document.getElementById("tbody-stats-jugadores");
+  if (listaJugadores.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="14" style="padding:14px; color:#64748b;">Aún no hay planillas individuales cargadas para este equipo (corré el workflow en Actions).</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = listaJugadores.map(j => `
+    <tr>
+      <td style="text-align:left; font-weight:700; color:#f1f5f9;">${j.nombre}</td>
+      <td style="color:#64748b; font-size:11px;">${j.posicion}</td>
+      <td>${j.pj}</td>
+      <td style="color:#10b981; font-weight:800;">${j.goles}</td>
+      <td style="color:#38bdf8; font-weight:700;">${j.asistencias}</td>
+      <td>${j.tiros}</td>
+      <td>${j.tirosArco}</td>
+      <td>${j.tirosBloq}</td>
+      <td>${j.corners}</td>
+      <td>${j.offsides}</td>
+      <td>${j.foulCom}</td>
+      <td>${j.foulRec}</td>
+      <td style="color:#facc15; font-weight:700;">${j.amarillas}</td>
+      <td style="color:#f43f5e; font-weight:700;">${j.rojas}</td>
+    </tr>
+  `).join("");
+}
