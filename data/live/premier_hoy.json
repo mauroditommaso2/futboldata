@@ -1,0 +1,81 @@
+{
+  "actualizado": "2026-12-11 11:35:34",
+  "partidos": [
+    {
+      "id": "401879206",
+      "fecha": "2026-12-12T15:00Z",
+      "jornada": 0,
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "Scheduled",
+      "local": {
+        "nombre": "Fulham",
+        "abreviatura": "FUL",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Brentford",
+        "abreviatura": "BRE",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401878744",
+      "fecha": "2026-12-12T15:00Z",
+      "jornada": 0,
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "Scheduled",
+      "local": {
+        "nombre": "Ipswich Town",
+        "abreviatura": "IPS",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Newcastle United",
+        "abreviatura": "NEW",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401878743",
+      "fecha": "2026-12-12T15:00Z",
+      "jornada": 0,
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "Scheduled",
+      "local": {
+        "nombre": "Liverpool",
+        "abreviatura": "LIV",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Leeds United",
+        "abreviatura": "LEE",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401878742",
+      "fecha": "2026-12-12T17:30Z",
+      "jornada": 0,
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "Scheduled",
+      "local": {
+        "nombre": "Manchester City",
+        "abreviatura": "MNC",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Chelsea",
+        "abreviatura": "CHE",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+        "goles": "0"
+      }
+    }
+  ]
+}
