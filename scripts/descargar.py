@@ -197,7 +197,7 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
 
         # Blindaje histórico: si el partido ya está guardado con stats completas, NUNCA lo pisamos ni lo borramos
         existente = backup["partidos"].get(event_id, {})
-        ya_tiene_stats = "jugadores" in existente and "stats_equipos" in existente and len(existente.get("jugadores", [])) > 0
+       ya_tiene_stats = len(existente.get("jugadores", [])) > 0 and "stats_equipos" in existente
 
         if estado_tipo == "STATUS_FULL_TIME" and not ya_tiene_stats:
             try:
@@ -276,7 +276,7 @@ def main():
     nuevos_guardados += procesar_eventos(scoreboard_hoy.get("events", []), backup, partidos_live)
 
     dias_anio = [d for d in extraer_dias_calendario(scoreboard_hoy) if d.startswith(anio_str)]
-    partidos_incompletos = sum(1 for p in backup["partidos"].values() if p.get("estado") == "STATUS_FULL_TIME" and "stats_equipos" not in p)
+    partidos_incompletos = sum(1 for p in backup["partidos"].values() if p.get("estado") == "STATUS_FULL_TIME" and len(p.get("jugadores", [])) == 0)
     dias_a_consultar = dias_anio if (len(backup["partidos"]) < 50 or partidos_incompletos > 0) else dias_anio[-10:]
 
     for dia in dias_a_consultar:
