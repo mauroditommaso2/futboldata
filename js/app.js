@@ -559,6 +559,116 @@ function renderTablaAnual() {
     </div>
   `;
 }
+function renderPromedios() {
+  const cont = document.getElementById("contenedor-promedios");
+  const equipos = new Map();
+
+  // Primero registramos los 30 equipos actuales de Primera División (2026)
+  const registrarEquipo2026 = (datosPos) => {
+    (datosPos?.children || []).forEach(grupo => {
+      (grupo.standings?.entries || []).forEach(item => {
+        const eq = item.team;
+        const id = eq.id || eq.displayName;
+        const getNum = (name) => Number((item.stats || []).find(s => s.name === name)?.value || 0);
+
+        if (!equipos.has(id)) {
+          equipos.set(id, {
+            id,
+            nombre: eq.displayName,
+            escudo: eq.logos?.at(0)?.href || "",
+            p24: 0, pj24: 0,
+            p25: 0, pj25: 0,
+            p26: 0, pj26: 0
+          });
+        }
+        const reg = equipos.get(id);
+        reg.p26 += getNum("points");
+        reg.pj26 += getNum("gamesPlayed");
+      });
+    });
+  };
+
+  registrarEquipo2026(posAperturaCache);
+  registrarEquipo2026(posClausuraCache);
+
+  // Sumar puntos y partidos de 2024 y 2025 solo para los equipos que están en Primera en 2026
+  const sumarHistorico = (anio, campoPts, campoPj) => {
+    const listaTablas = historicoPromediosCache?.[anio] || [];
+    listaTablas.forEach(datosPos => {
+      (datosPos?.children || []).forEach(grupo => {
+        (grupo.standings?.entries || []).forEach(item => {
+          const eq = item.team;
+          const id = eq.id || eq.displayName;
+          if (!equipos.has(id)) return;
+          const getNum = (name) => Number((item.stats || []).find(s => s.name === name)?.value || 0);
+          const reg = equipos.get(id);
+          reg[campoPts] += getNum("points");
+          reg[campoPj] += getNum("gamesPlayed");
+        });
+      });
+    });
+  };
+
+  sumarHistorico("2024", "p24", "pj24");
+  sumarHistorico("2025", "p25", "pj25");
+
+  const tabla = Array.from(equipos.values()).map(eq => {
+    const ptsTotales = eq.p24 + eq.p25 + eq.p26;
+    const pjTotales = eq.pj24 + eq.pj25 + eq.pj26;
+    const prom = pjTotales > 0 ? (ptsTotales / pjTotales) : 0;
+    return { ...eq, ptsTotales, pjTotales, prom };
+  }).sort((a, b) => {
+    if (b.prom !== a.prom) return b.prom - a.prom;
+    return b.ptsTotales - a.ptsTotales;
+  });
+
+  if (tabla.length === 0) {
+    cont.innerHTML = `<div style="padding:15px; background:#11151c; border:1px solid #1e242d;">No hay datos suficientes para calcular promedios.</div>`;
+    return;
+  }
+
+  cont.innerHTML = `
+    <div class="titulo-seccion">TABLA DE PROMEDIOS 2026 (TEMPORADAS 2024 · 2025 · 2026)</div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th style="text-align:left;">Equipo</th>
+          <th>2024</th>
+          <th>2025</th>
+          <th>2026</th>
+          <th>Pts</th>
+          <th>PJ</th>
+          <th>Prom</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${tabla.map((eq, idx) => {
+          const pos = idx + 1;
+          const esDescenso = pos === tabla.length;
+          const bordeDescenso = esDescenso ? "border-left: 3px solid #f43f5e;" : "";
+          const colorProm = esDescenso ? "#f43f5e" : "#10b981";
+
+          return `
+            <tr>
+              <td style="${bordeDescenso} font-weight:700;">${pos}</td>
+              <td class="nom-eq"><img src="${eq.escudo}" alt=""> ${eq.nombre}</td>
+              <td style="color:#94a3b8;">${eq.pj24 > 0 ? eq.p24 : "-"}</td>
+              <td style="color:#94a3b8;">${eq.pj25 > 0 ? eq.p25 : "-"}</td>
+              <td>${eq.p26}</td>
+              <td style="font-weight:700;">${eq.ptsTotales}</td>
+              <td>${eq.pjTotales}</td>
+              <td style="font-weight:800; color:${colorProm};">${eq.prom.toFixed(3)}</td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    </table>
+    <div style="font-size:11px; color:#64748b; padding:4px 2px;">
+      <span><strong style="color:#f43f5e;">▎</strong> Zona de Descenso por Promedio</span>
+    </div>
+  `;
+}
 
 
 
