@@ -146,7 +146,7 @@ async function seleccionarPremier(btn) {
   configurarSubTabs("Partidos", "Posiciones", true);
   document.getElementById("titulo-torneo-activo").textContent = "Inglaterra - Premier League 2026/27";
 
-  const botones = document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab");
+  const botones = Array.from(document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab"));
   const esPosiciones = botones.at(1)?.classList.contains("active");
   mostrarVistaUnica(esPosiciones ? "vista-posiciones" : "vista-partidos");
 
@@ -202,7 +202,7 @@ async function seleccionarCopaArgentina(btn) {
   configurarSubTabs("Partidos", "Llaves", true);
   document.getElementById("titulo-torneo-activo").textContent = `Fútbol Argentino - Copa Argentina ${anioActivo}`;
 
-  const botones = document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab");
+  const botones = Array.from(document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab"));
   const esLlaves = botones.at(1)?.classList.contains("active");
   mostrarVistaUnica(esLlaves ? "vista-posiciones" : "vista-partidos");
 
