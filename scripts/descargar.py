@@ -28,9 +28,34 @@ def guardar_json(ruta, datos):
     with open(ruta, "w", encoding="utf-8") as f:
         json.dump(datos, f, ensure_ascii=False, indent=2)
 
-def extraer_estadisticas_jugadores(summary_data):
-    jugadores_stats = []
+def extraer_estadisticas_completas(summary_data):
     boxscore = summary_data.get("boxscore", {})
+
+    # 1. Estadísticas por EQUIPO (corners, offsides, tiros bloqueados, tiros, posesión, faltas, tarjetas)
+    equipos_stats = {}
+    for eq_bloque in boxscore.get("teams", []):
+        eq_nombre = eq_bloque.get("team", {}).get("displayName", "")
+        mapa_eq = {}
+        for stat in eq_bloque.get("statistics", []):
+            clave = stat.get("name", "")
+            valor = stat.get("displayValue", "0")
+            mapa_eq[clave] = valor
+
+        equipos_stats[eq_nombre] = {
+            "corners": mapa_eq.get("wonCorners", mapa_eq.get("cornerKicks", "0")),
+            "offsides": mapa_eq.get("offsides", "0"),
+            "tiros_totales": mapa_eq.get("totalShots", "0"),
+            "tiros_al_arco": mapa_eq.get("shotsOnTarget", "0"),
+            "tiros_bloqueados": mapa_eq.get("blockedShots", "0"),
+            "fouls_cometidos": mapa_eq.get("foulsCommitted", "0"),
+            "amarillas": mapa_eq.get("yellowCards", "0"),
+            "rojas": mapa_eq.get("redCards", "0"),
+            "posesion": mapa_eq.get("possessionPct", "0"),
+            "raw_team": mapa_eq
+        }
+
+    # 2. Estadísticas por JUGADOR (goles, asistencias, tarjetas, tiros, tiros al arco, bloqueados, offsides, fouls cometidos/recibidos)
+    jugadores_stats = []
     for equipo_bloque in boxscore.get("players", []):
         equipo_nombre = equipo_bloque.get("team", {}).get("displayName", "")
         estadisticas_grupo = equipo_bloque.get("statistics", [])
@@ -48,18 +73,19 @@ def extraer_estadisticas_jugadores(summary_data):
                 "posicion": atleta.get("position", {}).get("abbreviation", ""),
                 "goles": metricas.get("totalGoals", "0"),
                 "asistencias": metricas.get("goalAssists", "0"),
-                "tiros_totales": metricas.get("totalShots", "0"),
-                "tiros_al_arco": metricas.get("shotsOnTarget", "0"),
-                "pases": metricas.get("totalPasses", "0"),
-                "pases_precisos": metricas.get("accuratePasses", "0"),
-                "faltas_cometidas": metricas.get("foulsCommitted", "0"),
-                "faltas_recibidas": metricas.get("foulsSuffered", "0"),
                 "amarillas": metricas.get("yellowCards", "0"),
                 "rojas": metricas.get("redCards", "0"),
-                "atajadas": metricas.get("saves", "0"),
+                "corners": metricas.get("wonCorners", metricas.get("cornerKicks", "0")),
+                "tiros": metricas.get("totalShots", "0"),
+                "tiros_al_arco": metricas.get("shotsOnTarget", "0"),
+                "tiros_bloqueados": metricas.get("blockedShots", "0"),
+                "offsides": metricas.get("offsides", "0"),
+                "foul_cometido": metricas.get("foulsCommitted", "0"),
+                "foul_recibido": metricas.get("foulsSuffered", "0"),
                 "raw_stats": metricas
             })
-    return jugadores_stats
+
+    return equipos_stats, jugadores_stats
 
 def procesar_eventos(eventos, backup, partidos_lista=None):
     nuevos = 0
@@ -105,23 +131,31 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
         if partidos_lista is not None:
             partidos_lista.append(partido_resumen)
 
-        ya_estaba_completo = event_id in backup["partidos"] and "jugadores" in backup["partidos"][event_id]
-        if estado_tipo == "STATUS_FULL_TIME" and not ya_estaba_completo:
+        # Blindaje histórico: si el partido ya está guardado con stats completas, NUNCA lo pisamos ni lo borramos
+        existente = backup["partidos"].get(event_id, {})
+        ya_tiene_stats = "jugadores" in existente and "stats_equipos" in existente and len(existente.get("jugadores", [])) > 0
+
+        if estado_tipo == "STATUS_FULL_TIME" and not ya_tiene_stats:
             try:
                 summary = obtener_json(f"{URL_SUMMARY}{event_id}")
-                partido_resumen["jugadores"] = extraer_estadisticas_jugadores(summary)
+                eq_stats, jug_stats = extraer_estadisticas_completas(summary)
+                partido_resumen["stats_equipos"] = eq_stats
+                partido_resumen["jugadores"] = jug_stats
                 backup["partidos"][event_id] = partido_resumen
                 nuevos += 1
                 time.sleep(0.15)
             except Exception as e:
                 print(f"Error en partido {event_id}: {e}")
-                backup["partidos"][event_id] = partido_resumen
+                if not existente:
+                    backup["partidos"][event_id] = partido_resumen
+        elif ya_tiene_stats:
+            # Conservamos intacto el registro histórico con todas sus estadísticas
+            continue
         else:
-            if event_id in backup["partidos"] and "jugadores" in backup["partidos"][event_id]:
-                partido_resumen["jugadores"] = backup["partidos"][event_id]["jugadores"]
             backup["partidos"][event_id] = partido_resumen
 
     return nuevos
+
 
 def extraer_dias_calendario(scoreboard_data):
     dias = set()
