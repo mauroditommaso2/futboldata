@@ -981,3 +981,106 @@ function renderDetalleEquipoStats() {
     </tr>
   `).join("");
 }
+let premierPartidosCache = null;
+let premierPosicionesCache = null;
+
+async function seleccionarPremier(btn) {
+  faseActual = "premier";
+  document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+
+  const subTabs = document.getElementById("barra-sub-tabs");
+  subTabs.style.display = "flex";
+  document.getElementById("titulo-torneo-activo").textContent = "Inglaterra - Premier League 2026/27";
+
+  const tabActiva = document.querySelector(".sub-tab.active");
+  const vistaDestino = tabActiva && tabActiva.textContent.trim() === "Posiciones" ? "posiciones" : "partidos";
+  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+  document.getElementById(`vista-${vistaDestino}`).classList.add("active");
+
+  if (!premierPartidosCache) {
+    try {
+      const antiCache = `?v=${Date.now()}`;
+      const resBackup = await fetch(`data/backup/premier_2026-27.json${antiCache}`);
+      const dataBackup = await resBackup.json();
+      premierPartidosCache = Object.values(dataBackup.partidos || {}).sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
+      premierPartidosCache.forEach(p => {
+        p.fase = "premier";
+        p.rondaCalculada = p.jornada ? `Fecha ${p.jornada}` : "Jornada";
+      });
+    } catch (e) {
+      premierPartidosCache = [];
+    }
+  }
+
+  if (!premierPosicionesCache) {
+    try {
+      const resPos = await fetch(`data/live/premier_posiciones.json?v=${Date.now()}`);
+      premierPosicionesCache = (await resPos.json()).datos;
+    } catch (e) {
+      premierPosicionesCache = {};
+    }
+  }
+
+  // Cargar fechas y tabla de Premier League en la vista actual
+  const setFechas = new Set();
+  premierPartidosCache.forEach(p => setFechas.add(p.rondaCalculada));
+  fechasDisponibles = Array.from(setFechas);
+
+  const select = document.getElementById("selector-fecha");
+  select.innerHTML = fechasDisponibles.map(f => `<option value="${f}">${f}</option>`).join("");
+  fechaSeleccionada = fechasDisponibles.at(-1) || "";
+  select.value = fechaSeleccionada;
+
+  document.getElementById("titulo-lista-partidos").textContent = `PREMIER LEAGUE · ${fechaSeleccionada.toUpperCase()}`;
+  const filtrados = premierPartidosCache.filter(p => p.rondaCalculada === fechaSeleccionada);
+  renderPartidos(filtrados, "lista-partidos");
+
+  renderPosiciones(premierPosicionesCache);
+  document.getElementById("bloque-llaves").style.display = "none";
+}
+
+// Sobrescribir navegación de fechas para que funcione tanto en Argentina como en Premier League
+const _renderFechaOriginal = renderPartidosDeFechaSeleccionada;
+renderPartidosDeFechaSeleccionada = function() {
+  if (faseActual === "premier") {
+    document.getElementById("titulo-lista-partidos").textContent = `PREMIER LEAGUE · ${fechaSeleccionada.toUpperCase()}`;
+    const filtrados = (premierPartidosCache || []).filter(p => p.rondaCalculada === fechaSeleccionada);
+    renderPartidos(filtrados, "lista-partidos");
+    return;
+  }
+  _renderFechaOriginal();
+};
+
+// Soporte para Premier League dentro de Estadísticas
+let ligaStatsActiva = "arg";
+async function cambiarLigaStats(liga) {
+  ligaStatsActiva = liga;
+  const selectTemp = document.getElementById("stats-temporada");
+  if (liga === "eng") {
+    selectTemp.innerHTML = `<option value="2026-27">2026-27</option>`;
+  } else {
+    const anios = [];
+    for (let y = 2026; y <= anioActivo; y++) anios.push(String(y));
+    selectTemp.innerHTML = anios.reverse().map(a => `<option value="${a}">${a}</option>`).join("");
+  }
+  temporadaStatsActiva = selectTemp.value;
+  await cargarTemporadaStats(temporadaStatsActiva);
+}
+
+const _cargarTempOriginal = cargarTemporadaStats;
+cargarTemporadaStats = async function(anio) {
+  const claveCache = `${ligaStatsActiva}_${anio}`;
+  if (ligaStatsActiva === "eng") {
+    if (!backupPorAnioCache[anio]) {
+      try {
+        const res = await fetch(`data/backup/premier_${anio}.json?v=${Date.now()}`);
+        const data = await res.json();
+        backupPorAnioCache[anio] = Object.values(data.partidos || {});
+      } catch (e) {
+        backupPorAnioCache[anio] = [];
+      }
+    }
+  }
+  await _cargarTempOriginal(anio);
+};
