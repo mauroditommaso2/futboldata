@@ -7,6 +7,11 @@ from datetime import datetime, timezone, timedelta
 RUTA_SALIDA = "data/backup/copa_argentina_2026.json"
 os.makedirs("data/backup", exist_ok=True)
 
+FM_HOST = "www.fotmob." + "com"
+FM_LIGA_URL = f"https://{FM_HOST}/api/leagues?id=10079&season=2026"
+FM_MATCH_URL = f"https://{FM_HOST}/api/matchDetails?matchId="
+
+
 # Normalizar nombres de FotMob al formato exacto que usa tu base de ESPN
 NORMALIZAR_EQUIPOS = {
     "Boca": "Boca Juniors",
@@ -52,7 +57,7 @@ def cargar_existente():
     return {"partidos": {}}
 
 def extraer_detalle_fotmob(match_id, eq_local, eq_vis):
-    url = f"https://fotmob.com{match_id}"
+    url = f"{FM_MATCH_URL}{match_id}"
     data = obtener_json(url)
     content = data.get("content", {})
 
@@ -142,7 +147,7 @@ def main():
 
     print("Consultando Copa Argentina 2026...")
     # FotMob League ID 10079 = Copa Argentina
-    data_liga = obtener_json("https://fotmob.com")
+    data_liga = obtener_json(FM_LIGA_URL)
     todos_matches = data_liga.get("matches", {}).get("allMatches", [])
 
     nuevos = 0
@@ -180,7 +185,7 @@ def main():
             "visitante": {
                 "nombre": eq_vis,
                 "abreviatura": eq_vis[:3].upper(),
-                "escudo": f"https://fotmob.com{away.get('id')}.png",
+                "escudo": f"https://fotmob.com{home.get('id')}.png",
                 "goles": goles_v
             }
         }
