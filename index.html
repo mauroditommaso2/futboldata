@@ -35,6 +35,13 @@
         </button>
       </div>
       <div class="menu-grupo" style="border-top: 1px solid #1e242d;">
+        <div class="menu-titulo">🏴󠁧󠁢󠁥󠁮󠁧󠁿 INGLATERRA</div>
+        <button class="menu-item sub-item" onclick="seleccionarPremier(this)">
+          • Premier League
+        </button>
+      </div>
+
+      <div class="menu-grupo" style="border-top: 1px solid #1e242d;">
         <div class="menu-titulo">📊 ESTADÍSTICAS</div>
         <button class="menu-item sub-item" onclick="abrirSectorEstadisticas(this)">
           • Por Equipo y Jugador
@@ -85,13 +92,20 @@
       </section>
             <!-- VISTA ESTADÍSTICAS POR EQUIPO Y JUGADOR -->
       <section id="vista-estadisticas" class="vista">
-        <div class="barra-fechas" style="justify-content: flex-start; flex-wrap: wrap;">
-          <label style="color:#94a3b8; font-weight:700;">Temporada:</label>
-          <select id="stats-temporada" onchange="cambiarTemporadaStats(this.value)" style="max-width:120px;"></select>
+                <div class="barra-fechas" style="justify-content: flex-start; flex-wrap: wrap;">
+          <label style="color:#94a3b8; font-weight:700;">Liga:</label>
+          <select id="stats-liga" onchange="cambiarLigaStats(this.value)" style="max-width:170px;">
+            <option value="arg">🇦🇷 Liga Argentina</option>
+            <option value="eng">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</option>
+          </select>
 
-          <label style="color:#94a3b8; font-weight:700; margin-left:10px;">Equipo:</label>
-          <select id="stats-equipo" onchange="renderDetalleEquipoStats()" style="max-width:260px;"></select>
+          <label style="color:#94a3b8; font-weight:700; margin-left:8px;">Temporada:</label>
+          <select id="stats-temporada" onchange="cambiarTemporadaStats(this.value)" style="max-width:115px;"></select>
+
+          <label style="color:#94a3b8; font-weight:700; margin-left:8px;">Equipo:</label>
+          <select id="stats-equipo" onchange="renderDetalleEquipoStats()" style="max-width:230px;"></select>
         </div>
+
 
         <div id="titulo-stats-equipo" class="titulo-seccion">RESUMEN DEL EQUIPO</div>
         <div id="resumen-equipo-cards" class="stats-grid-equipo">Seleccioná un equipo...</div>
