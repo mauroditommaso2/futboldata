@@ -50,6 +50,7 @@ def extraer_estadisticas_completas(summary_data):
             "fouls_cometidos": mapa_eq.get("foulsCommitted", "0"),
             "amarillas": mapa_eq.get("yellowCards", "0"),
             "rojas": mapa_eq.get("redCards", "0"),
+            "atajadas": mapa_eq.get("saves", "0"),
             "posesion": mapa_eq.get("possessionPct", "0"),
             "raw_team": mapa_eq
         }
@@ -75,6 +76,7 @@ def extraer_estadisticas_completas(summary_data):
                 "asistencias": metricas.get("goalAssists", "0"),
                 "amarillas": metricas.get("yellowCards", "0"),
                 "rojas": metricas.get("redCards", "0"),
+                "atajadas": metricas.get("saves", "0"),
                 "corners": metricas.get("wonCorners", metricas.get("cornerKicks", "0")),
                 "tiros": metricas.get("totalShots", "0"),
                 "tiros_al_arco": metricas.get("shotsOnTarget", "0"),
@@ -115,6 +117,7 @@ def extraer_estadisticas_completas(summary_data):
                     "asistencias": s_map.get("goalAssists", "0"),
                     "amarillas": s_map.get("yellowCards", "0"),
                     "rojas": s_map.get("redCards", "0"),
+                    "atajadas": s_map.get("saves", "0"),
                     "corners": s_map.get("wonCorners", "0"),
                     "tiros": s_map.get("totalShots", "0"),
                     "tiros_al_arco": s_map.get("shotsOnTarget", "0"),
@@ -329,6 +332,31 @@ def main():
                     historico_promedios[anio_str_prev].append(pos_lpf)
             except Exception as e:
                 print(f"Aviso Copa LPF 2024: {e}")
+
+        # Descargar Copa Argentina (arg.copa) del año en curso
+    try:
+        ruta_copa = f"data/backup/copa_argentina_{anio_actual}.json"
+        backup_copa = cargar_backup(ruta_copa)
+        url_copa_sb = f"https://{HOST}/apis/site/v2/sports/soccer/arg.copa/scoreboard"
+        sb_copa = obtener_json(url_copa_sb)
+        dias_copa = [d for d in extraer_dias_calendario(sb_copa) if d.startswith(anio_str)]
+        nuevos_copa = 0
+        for d in dias_copa:
+            try:
+                sb_d = obtener_json(f"{url_copa_sb}?dates={d}")
+                evs = sb_d.get("events", [])
+                for ev in evs:
+                    ev["competicion_custom"] = "Copa Argentina"
+                nuevos_copa += procesar_eventos(evs, backup_copa)
+                time.sleep(0.15)
+            except Exception:
+                continue
+        backup_copa["ultima_actualizacion"] = ahora_arg
+        guardar_json(ruta_copa, backup_copa)
+        print(f"Copa Argentina lista. Nuevos: {nuevos_copa}. Total: {len(backup_copa['partidos'])}")
+    except Exception as e:
+        print(f"Aviso Copa Argentina: {e}")
+
 
     guardar_json("data/live/historico_promedios.json", {
         "actualizado": ahora_arg,
