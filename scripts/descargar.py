@@ -1,6 +1,7 @@
 import json
 import os
 import time
+import calendar
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
@@ -334,19 +335,17 @@ def main():
             except Exception as e:
                 print(f"Aviso Copa LPF 2024: {e}")
 
-        # Descargar Copa Argentina probando los slugs oficiales de ESPN
+            # Descargar Copa Argentina completa (mes por mes para traer desde 32avos hasta la Final)
     try:
         ruta_copa = f"data/backup/copa_argentina_{anio_actual}.json"
         backup_copa = cargar_backup(ruta_copa)
         slug_valido = None
-        sb_copa_inicial = None
 
         for candidato in ["arg.copa", "arg.copa_argentina", "arg.copa.argentina"]:
             try:
                 test_sb = obtener_json(f"https://{HOST}/apis/site/v2/sports/soccer/{candidato}/scoreboard")
                 if test_sb.get("leagues"):
                     slug_valido = candidato
-                    sb_copa_inicial = test_sb
                     break
             except Exception:
                 continue
@@ -354,17 +353,12 @@ def main():
         if slug_valido:
             url_copa_sb = f"https://{HOST}/apis/site/v2/sports/soccer/{slug_valido}/scoreboard"
             nuevos_copa = 0
-            # Procesar eventos iniciales y días del calendario
-            evs_init = sb_copa_inicial.get("events", [])
-            for ev in evs_init:
-                ev["competicion_custom"] = "Copa Argentina"
-            nuevos_copa += procesar_eventos(evs_init, backup_copa)
-
-            dias_copa = [d for d in extraer_dias_calendario(sb_copa_inicial) if d.startswith(anio_str)]
-            for d in dias_copa:
+            for mes in range(1, 13):
+                ultimo_dia = calendar.monthrange(anio_actual, mes)[1]
+                rango = f"{anio_actual}{mes:02d}01-{anio_actual}{mes:02d}{ultimo_dia:02d}"
                 try:
-                    sb_d = obtener_json(f"{url_copa_sb}?dates={d}")
-                    evs = sb_d.get("events", [])
+                    sb_m = obtener_json(f"{url_copa_sb}?dates={rango}&limit=200")
+                    evs = sb_m.get("events", [])
                     for ev in evs:
                         ev["competicion_custom"] = "Copa Argentina"
                     nuevos_copa += procesar_eventos(evs, backup_copa)
@@ -374,10 +368,9 @@ def main():
             backup_copa["ultima_actualizacion"] = ahora_arg
             guardar_json(ruta_copa, backup_copa)
             print(f"Copa Argentina ({slug_valido}) lista. Total partidos: {len(backup_copa['partidos'])}")
-        else:
-            print("Aviso: No se encontró slug activo para Copa Argentina en ESPN.")
     except Exception as e:
         print(f"Aviso Copa Argentina: {e}")
+
 
 
 
