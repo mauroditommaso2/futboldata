@@ -61,31 +61,6 @@ def extraer_estadisticas_jugadores(summary_data):
             })
     return jugadores_stats
 
-def detectar_ronda(ev, comp):
-    notas = comp.get("notes", [])
-    texto_nota = notas[0].get("headline", "") if notas else ""
-    semana = ev.get("week", {}).get("number", 0)
-    ronda_texto = texto_nota or (f"Fecha {semana}" if semana else "")
-
-    t = ronda_texto.lower()
-    if "final" in t and "semi" not in t and "quarter" not in t and "cuartos" not in t and "octavos" not in t:
-        return "Final"
-    if "semi" in t:
-        return "Semifinal"
-    if "quarter" in t or "cuartos" in t:
-        return "Cuartos de Final"
-    if "round of 16" in t or "octavos" in t:
-        return "Octavos de Final"
-    if "round " in t:
-        num = "".join(c for c in t.split("round ")[-1] if c.isdigit())
-        if num:
-            return f"Fecha {num}"
-    if "fecha " in t:
-        num = "".join(c for c in t.split("fecha ")[-1] if c.isdigit())
-        if num:
-            return f"Fecha {num}"
-    return ronda_texto
-
 def procesar_eventos(eventos, backup, partidos_lista=None):
     nuevos = 0
     for ev in eventos:
@@ -98,7 +73,6 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
         
         season_type = ev.get("season", {}).get("type", 0)
         season_name = ev.get("season", {}).get("slug", "")
-        ronda = detectar_ronda(ev, comp)
         mes = int(fecha[5:7]) if len(fecha) >= 7 else 1
         fase = "apertura" if mes <= 6 else "clausura"
 
@@ -110,7 +84,6 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
             "id": event_id,
             "fecha": fecha,
             "fase": fase,
-            "ronda": ronda,
             "season_type": season_type,
             "torneo": season_name,
             "estadio": estadio,
@@ -162,10 +135,41 @@ def extraer_dias_calendario(scoreboard_data):
                     if len(val) >= 10:
                         dias.add(val[:10].replace("-", ""))
     return sorted(list(dias))
+def detectar_campeones_copas(anio):
+    copas = {
+        "arg.copa": "Camp. Copa Argentina",
+        "conmebol.libertadores": "Camp. Libertadores",
+        "conmebol.sudamericana": "Camp. Sudamericana"
+    }
+    campeones = {}
+    for slug, etiqueta in copas.items():
+        try:
+            url = f"https://{HOST}/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={anio}1001-{anio}1231"
+            data = obtener_json(url)
+            eventos = data.get("events", [])
+            if not eventos:
+                continue
+            finalizados = [e for e in eventos if e.get("status", {}).get("type", {}).get("name") == "STATUS_FULL_TIME"]
+            if not finalizados:
+                continue
+            ultimo = sorted(finalizados, key=lambda x: x.get("date", ""))[-1]
+            comp = ultimo.get("competitions", [{}])[0]
+            for c in comp.get("competitors", []):
+                if c.get("winner") is True:
+                    nom = c.get("team", {}).get("displayName", "")
+                    if nom:
+                        campeones[nom] = etiqueta
+        except Exception as e:
+            print(f"Aviso copa {slug}: {e}")
+    return campeones
 
 def main():
-    ahora_arg = datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%d %H:%M:%S")
-    ruta_backup = "data/backup/partidos_2026.json"
+    ahora_dt = datetime.now(timezone(timedelta(hours=-3)))
+    ahora_arg = ahora_dt.strftime("%Y-%m-%d %H:%M:%S")
+    anio_actual = ahora_dt.year
+    anio_str = str(anio_actual)
+
+    ruta_backup = f"data/backup/partidos_{anio_actual}.json"
     backup = cargar_backup(ruta_backup)
     nuevos_guardados = 0
 
@@ -173,67 +177,71 @@ def main():
     partidos_live = []
     nuevos_guardados += procesar_eventos(scoreboard_hoy.get("events", []), backup, partidos_live)
 
-    dias_2026 = extraer_dias_calendario(scoreboard_hoy)
-    dias_a_consultar = dias_2026 if len(backup["partidos"]) < 50 else dias_2026[-10:]
+    dias_anio = [d for d in extraer_dias_calendario(scoreboard_hoy) if d.startswith(anio_str)]
+    dias_a_consultar = dias_anio if len(backup["partidos"]) < 50 else dias_anio[-10:]
 
     for dia in dias_a_consultar:
-        if not dia.startswith("2026"):
-            continue
         try:
             sb_dia = obtener_json(f"{URL_SCOREBOARD}?dates={dia}")
-            eventos = sb_dia.get("events", [])
-            nuevos_guardados += procesar_eventos(eventos, backup)
+            nuevos_guardados += procesar_eventos(sb_dia.get("events", []), backup)
             time.sleep(0.15)
         except Exception as e:
             print(f"Aviso día {dia}: {e}")
 
-    # Posiciones Clausura 2026
     try:
         pos_actual = obtener_json(URL_STANDINGS)
-        guardar_json("data/live/posiciones_clausura.json", {"actualizado": ahora_arg, "datos": pos_actual})
+        guardar_json("data/live/posiciones_clausura.json", {"actualizado": ahora_arg, "anio": anio_actual, "datos": pos_actual})
     except Exception as e:
         print(f"Aviso posiciones clausura: {e}")
 
-    # Posiciones Apertura 2026
     pos_apertura_guardada = False
     for st in range(1, 5):
         try:
-            pos_ap = obtener_json(f"{URL_STANDINGS}?season=2026&seasontype={st}")
+            pos_ap = obtener_json(f"{URL_STANDINGS}?season={anio_actual}&seasontype={st}")
             if pos_ap.get("children"):
-                guardar_json("data/live/posiciones_apertura.json", {"actualizado": ahora_arg, "datos": pos_ap})
+                guardar_json("data/live/posiciones_apertura.json", {"actualizado": ahora_arg, "anio": anio_actual, "datos": pos_ap})
                 pos_apertura_guardada = True
                 break
         except Exception:
             continue
 
     if not pos_apertura_guardada:
-        guardar_json("data/live/posiciones_apertura.json", {"actualizado": ahora_arg, "datos": {"children": []}})
+        guardar_json("data/live/posiciones_apertura.json", {"actualizado": ahora_arg, "anio": anio_actual, "datos": {"children": []}})
 
-    # Descargar tablas históricas 2024 y 2025 para calcular Promedios (2024 + 2025 + 2026)
     historico_promedios = {}
-    for anio in range(2024, 2026):
-        historico_promedios[str(anio)] = []
+    for anio_prev in range(anio_actual - 2, anio_actual):
+        historico_promedios[str(anio_prev)] = []
         for st in range(1, 5):
             try:
-                pos_hist = obtener_json(f"{URL_STANDINGS}?season={anio}&seasontype={st}")
+                pos_hist = obtener_json(f"{URL_STANDINGS}?season={anio_prev}&seasontype={st}")
                 if pos_hist.get("children"):
-                    historico_promedios[str(anio)].append(pos_hist)
+                    historico_promedios[str(anio_prev)].append(pos_hist)
             except Exception:
                 continue
 
     guardar_json("data/live/historico_promedios.json", {
         "actualizado": ahora_arg,
+        "anio_base": anio_actual,
         "temporadas": historico_promedios
+    })
+
+    campeones_copas = detectar_campeones_copas(anio_actual)
+    guardar_json("data/live/campeones_copas.json", {
+        "actualizado": ahora_arg,
+        "anio": anio_actual,
+        "campeones": campeones_copas
     })
 
     guardar_json("data/live/hoy.json", {
         "actualizado": ahora_arg,
+        "anio": anio_actual,
         "partidos": partidos_live
     })
     
     backup["ultima_actualizacion"] = ahora_arg
     guardar_json(ruta_backup, backup)
-    print(f"Finalizado. Nuevos con stats: {nuevos_guardados}. Total partidos 2026: {len(backup['partidos'])}")
+    print(f"Finalizado ({anio_actual}). Nuevos con stats: {nuevos_guardados}. Total partidos: {len(backup['partidos'])}")
 
 if __name__ == "__main__":
     main()
+
