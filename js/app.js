@@ -1,11 +1,15 @@
-let todosLosPartidosCache = [];
+let todosLosPartidosCache = new Array();
 let posAperturaCache = null;
 let posClausuraCache = null;
 let historicoPromediosCache = null;
 let campeonesCopasCache = {};
+let premierPartidosCache = null;
+let premierPosicionesCache = null;
+let copaArgentinaPartidosCache = null;
+
 let anioActivo = new Date().getFullYear();
 let faseActual = "clausura";
-let fechasDisponibles = [];
+let fechasDisponibles = new Array();
 let fechaSeleccionada = "";
 
 async function cargarTodo() {
@@ -16,12 +20,11 @@ async function cargarTodo() {
     anioActivo = dataHoy.anio || new Date().getFullYear();
     document.getElementById("ultima-act").textContent = `Act: ${dataHoy.actualizado}`;
 
-    // Actualizar automáticamente los años en el menú lateral
     document.querySelectorAll(".menu-item.sub-item").forEach(btn => {
       btn.textContent = btn.textContent.replace(/202\d/g, anioActivo);
     });
 
-    let partidosHistoricos = [];
+    let partidosHistoricos = new Array();
     try {
       const resBackup = await fetch(`data/backup/partidos_${anioActivo}.json${antiCache}`);
       const dataBackup = await resBackup.json();
@@ -31,7 +34,7 @@ async function cargarTodo() {
     }
 
     const mapaPartidos = new Map();
-    [...(dataHoy.partidos || []), ...partidosHistoricos].forEach(p => {
+    [...(dataHoy.partidos || new Array()), ...partidosHistoricos].forEach(p => {
       if (!p.fase && p.fecha) {
         const mes = parseInt(p.fecha.slice(5, 7), 10);
         p.fase = mes <= 6 ? "apertura" : "clausura";
@@ -89,16 +92,28 @@ function asignarRondasFixture(partidosFase) {
   });
 }
 
+function configurarSubTabs(textoTab1, textoTab2, mostrar) {
+  const subTabs = document.getElementById("barra-sub-tabs");
+  if (!mostrar) {
+    subTabs.style.display = "none";
+    return;
+  }
+  subTabs.style.display = "flex";
+  const botones = subTabs.querySelectorAll(".sub-tab");
+  if (botones.length >= 2) {
+    botones.at(0).textContent = textoTab1;
+    botones.at(1).textContent = textoTab2;
+  }
+}
+
 function seleccionarFase(fase, btn) {
   faseActual = fase;
   document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
 
-  const subTabs = document.getElementById("barra-sub-tabs");
-
   if (fase === "anual") {
+    configurarSubTabs("", "", false);
     document.getElementById("titulo-torneo-activo").textContent = `Primera División - Tabla Anual ${anioActivo}`;
-    subTabs.style.display = "none";
     document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
     document.getElementById("vista-anual").classList.add("active");
     renderTablaAnual();
@@ -106,25 +121,131 @@ function seleccionarFase(fase, btn) {
   }
 
   if (fase === "promedios") {
+    configurarSubTabs("", "", false);
     document.getElementById("titulo-torneo-activo").textContent = `Primera División - Tabla de Promedios ${anioActivo}`;
-    subTabs.style.display = "none";
     document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
     document.getElementById("vista-promedios").classList.add("active");
     renderPromedios();
     return;
   }
 
-  subTabs.style.display = "flex";
+  configurarSubTabs("Partidos", "Posiciones", true);
   const nombreFase = fase === "apertura" ? `Torneo Apertura ${anioActivo}` : `Torneo Clausura ${anioActivo}`;
   document.getElementById("titulo-torneo-activo").textContent = `Primera División - ${nombreFase}`;
 
-  const tabActiva = document.querySelector(".sub-tab.active");
-  const vistaDestino = tabActiva && tabActiva.textContent.trim() === "Posiciones" ? "posiciones" : "partidos";
+  const botones = document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab");
+  const vistaDestino = botones.at(1)?.classList.contains("active") ? "posiciones" : "partidos";
   document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
   document.getElementById(`vista-${vistaDestino}`).classList.add("active");
 
   actualizarVistaPorFase();
 }
+async function seleccionarPremier(btn) {
+  faseActual = "premier";
+  document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+
+  configurarSubTabs("Partidos", "Posiciones", true);
+  document.getElementById("titulo-torneo-activo").textContent = "Inglaterra - Premier League 2026/27";
+
+  const botones = document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab");
+  const vistaDestino = botones.at(1)?.classList.contains("active") ? "posiciones" : "partidos";
+  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+  document.getElementById(`vista-${vistaDestino}`).classList.add("active");
+
+  if (!premierPartidosCache) {
+    try {
+      const resBackup = await fetch(`data/backup/premier_2026-27.json?v=${Date.now()}`);
+      const dataBackup = await resBackup.json();
+      premierPartidosCache = Object.values(dataBackup.partidos || {}).sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
+      premierPartidosCache.forEach(p => {
+        p.fase = "premier";
+        p.rondaCalculada = p.jornada ? `Fecha ${p.jornada}` : "Jornada";
+      });
+    } catch (e) {
+      premierPartidosCache = new Array();
+    }
+  }
+
+  if (!premierPosicionesCache) {
+    try {
+      const resPos = await fetch(`data/live/premier_posiciones.json?v=${Date.now()}`);
+      premierPosicionesCache = (await resPos.json()).datos;
+    } catch (e) {
+      premierPosicionesCache = {};
+    }
+  }
+
+  const setFechas = new Set();
+  premierPartidosCache.forEach(p => setFechas.add(p.rondaCalculada));
+  fechasDisponibles = Array.from(setFechas);
+
+  const select = document.getElementById("selector-fecha");
+  select.innerHTML = fechasDisponibles.map(f => `<option value="${f}">${f}</option>`).join("");
+  fechaSeleccionada = fechasDisponibles.at(-1) || "";
+  select.value = fechaSeleccionada;
+
+  renderPartidosDeFechaSeleccionada();
+  renderPosiciones(premierPosicionesCache);
+  document.getElementById("bloque-llaves").style.display = "none";
+}
+
+function asignarRondasCopaArgentina(partidos) {
+  partidos.forEach((p, idx) => {
+    const total = partidos.length;
+    const faltan = total - idx;
+    if (faltan === 1) p.rondaCalculada = "Final";
+    else if (faltan <= 3) p.rondaCalculada = "Semifinal";
+    else if (faltan <= 7) p.rondaCalculada = "Cuartos de Final";
+    else if (faltan <= 15) p.rondaCalculada = "Octavos de Final";
+    else if (faltan <= 31) p.rondaCalculada = "16avos de Final";
+    else p.rondaCalculada = "32avos de Final";
+  });
+}
+
+async function seleccionarCopaArgentina(btn) {
+  faseActual = "copa_argentina";
+  document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+
+  configurarSubTabs("Partidos", "Llaves", true);
+  document.getElementById("titulo-torneo-activo").textContent = `Fútbol Argentino - Copa Argentina ${anioActivo}`;
+
+  const botones = document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab");
+  const vistaDestino = botones.at(1)?.classList.contains("active") ? "posiciones" : "partidos";
+  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+  document.getElementById(`vista-${vistaDestino}`).classList.add("active");
+
+  if (!copaArgentinaPartidosCache) {
+    try {
+      const res = await fetch(`data/backup/copa_argentina_${anioActivo}.json?v=${Date.now()}`);
+      const data = await res.json();
+      copaArgentinaPartidosCache = Object.values(data.partidos || {}).sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
+      asignarRondasCopaArgentina(copaArgentinaPartidosCache);
+    } catch (e) {
+      copaArgentinaPartidosCache = new Array();
+    }
+  }
+
+  const setFechas = new Set();
+  copaArgentinaPartidosCache.forEach(p => setFechas.add(p.rondaCalculada));
+  fechasDisponibles = Array.from(setFechas);
+
+  const select = document.getElementById("selector-fecha");
+  select.innerHTML = fechasDisponibles.length > 0
+    ? fechasDisponibles.map(f => `<option value="${f}">${f}</option>`).join("")
+    : `<option value="">Sin partidos cargados</option>`;
+  fechaSeleccionada = fechasDisponibles.at(-1) || "";
+  select.value = fechaSeleccionada;
+
+  renderPartidosDeFechaSeleccionada();
+
+  // En la segunda pestaña ("Llaves"), limpiamos tablas y mostramos el cuadro eliminatorio
+  document.getElementById("contenedor-tablas").innerHTML = "";
+  renderLlavesEnPosiciones(copaArgentinaPartidosCache, null);
+  document.getElementById("titulo-playoffs").textContent = `CUADRO DE LLAVES - COPA ARGENTINA ${anioActivo}`;
+}
+
 function actualizarVistaPorFase() {
   const partidosFase = todosLosPartidosCache.filter(p => p.fase === faseActual);
 
@@ -166,6 +287,19 @@ function cambiarFechaRelativa(delta) {
 }
 
 function renderPartidosDeFechaSeleccionada() {
+  if (faseActual === "premier") {
+    document.getElementById("titulo-lista-partidos").textContent = `PREMIER LEAGUE · ${fechaSeleccionada.toUpperCase()}`;
+    const filtrados = (premierPartidosCache || new Array()).filter(p => p.rondaCalculada === fechaSeleccionada);
+    renderPartidos(filtrados, "lista-partidos");
+    return;
+  }
+  if (faseActual === "copa_argentina") {
+    document.getElementById("titulo-lista-partidos").textContent = `COPA ARGENTINA ${anioActivo} · ${fechaSeleccionada.toUpperCase()}`;
+    const filtrados = (copaArgentinaPartidosCache || new Array()).filter(p => p.rondaCalculada === fechaSeleccionada);
+    renderPartidos(filtrados, "lista-partidos");
+    return;
+  }
+
   const nombreFase = faseActual === "apertura" ? `APERTURA ${anioActivo}` : `CLAUSURA ${anioActivo}`;
   document.getElementById("titulo-lista-partidos").textContent = `${nombreFase} · ${fechaSeleccionada.toUpperCase()}`;
 
@@ -181,12 +315,8 @@ function formatearFechaEstado(p) {
     ? fechaObj.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" })
     : "";
 
-  if (p.estado === "STATUS_FULL_TIME") {
-    return `${diaMes} · Final`;
-  }
-  if (p.estado === "STATUS_IN_PROGRESS") {
-    return `🔴 ${p.detalle_estado || "En vivo"}`;
-  }
+  if (p.estado === "STATUS_FULL_TIME") return `${diaMes} · Final`;
+  if (p.estado === "STATUS_IN_PROGRESS") return `🔴 ${p.detalle_estado || "En vivo"}`;
   const hora = fechaObj
     ? fechaObj.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Argentina/Buenos_Aires" })
     : "";
@@ -215,7 +345,6 @@ function renderPartidos(partidos, contenedorId) {
     `;
   }).join("");
 }
-
 function ordenarCrucesPorArbol(octavos, cuartos, semis, finalArr) {
   const buscarPartidoDeEquipos = (lista, eq1, eq2) => {
     return lista.find(p =>
@@ -232,7 +361,7 @@ function ordenarCrucesPorArbol(octavos, cuartos, semis, finalArr) {
   }
 
   if (semis.length === 2 && cuartos.length === 4) {
-    const cuartosOrdenados = [];
+    const cuartosOrdenados = new Array();
     semis.forEach(s => {
       const c1 = buscarPartidoDeEquipos(cuartos, s.local.nombre, "");
       const c2 = buscarPartidoDeEquipos(cuartos, s.visitante.nombre, "");
@@ -244,7 +373,7 @@ function ordenarCrucesPorArbol(octavos, cuartos, semis, finalArr) {
   }
 
   if (cuartos.length === 4 && octavos.length === 8) {
-    const octavosOrdenados = [];
+    const octavosOrdenados = new Array();
     cuartos.forEach(c => {
       const o1 = buscarPartidoDeEquipos(octavos, c.local.nombre, "");
       const o2 = buscarPartidoDeEquipos(octavos, c.visitante.nombre, "");
@@ -312,12 +441,12 @@ function renderTarjetaLlave(p, esFinal = false) {
 }
 
 function generarOctavosProyectados(datosPos) {
-  const grupos = datosPos?.children || [];
-  if (grupos.length < 2) return [];
+  const grupos = datosPos?.children || new Array();
+  if (grupos.length < 2) return new Array();
 
   const ordenarZona = (grupo) => {
-    return [...(grupo.standings?.entries || [])].sort((a, b) => {
-      const getStat = (item, name) => Number((item.stats || []).find(s => s.name === name)?.value || 0);
+    return Array.from(grupo.standings?.entries || new Array()).sort((a, b) => {
+      const getStat = (item, name) => Number((item.stats || new Array()).find(s => s.name === name)?.value || 0);
       const ptsDiff = getStat(b, "points") - getStat(a, "points");
       if (ptsDiff !== 0) return ptsDiff;
       return getStat(b, "pointDifferential") - getStat(a, "pointDifferential");
@@ -326,7 +455,7 @@ function generarOctavosProyectados(datosPos) {
 
   const zonaA = ordenarZona(grupos.at(0));
   const zonaB = ordenarZona(grupos.at(1));
-  if (zonaA.length < 8 || zonaB.length < 8) return [];
+  if (zonaA.length < 8 || zonaB.length < 8) return new Array();
 
   const armarCruce = (eqL, posL, eqV, posV) => ({
     estado: "STATUS_SCHEDULED",
@@ -347,6 +476,7 @@ function generarOctavosProyectados(datosPos) {
     armarCruce(zonaB.at(2), "3°B", zonaA.at(5), "6°A")
   ];
 }
+
 function renderLlavesEnPosiciones(partidosFase, datosPos) {
   const bloque = document.getElementById("bloque-llaves");
   const cont = document.getElementById("contenedor-llaves");
@@ -372,7 +502,7 @@ function renderLlavesEnPosiciones(partidosFase, datosPos) {
   }
 
   let esProyeccion = false;
-  if (octavos.length === 0) {
+  if (octavos.length === 0 && datosPos) {
     octavos = generarOctavosProyectados(datosPos);
     esProyeccion = true;
   }
@@ -388,7 +518,6 @@ function renderLlavesEnPosiciones(partidosFase, datosPos) {
     : `CUADRO DE PLAYOFFS - ${nombreFase}`;
 
   const ordenados = ordenarCrucesPorArbol(octavos, cuartos, semis, finalArr);
-
   const cuartosSlots = Array.from({ length: 4 }, (_, i) => ordenados.cuartos.at(i) || null);
   const semisSlots = Array.from({ length: 2 }, (_, i) => ordenados.semis.at(i) || null);
   const finalSlot = new Array(ordenados.finalArr.at(0) || null);
@@ -489,9 +618,7 @@ function obtenerEquipoDescensoPromedio() {
         const eq = item.team;
         const id = eq.id || eq.displayName;
         const getNum = (name) => Number((item.stats || new Array()).find(s => s.name === name)?.value || 0);
-        if (!equipos.has(id)) {
-          equipos.set(id, { id, nombre: eq.displayName, pts: 0, pj: 0 });
-        }
+        if (!equipos.has(id)) equipos.set(id, { id, nombre: eq.displayName, pts: 0, pj: 0 });
         const reg = equipos.get(id);
         reg.pts += getNum("points");
         reg.pj += getNum("gamesPlayed");
@@ -539,9 +666,7 @@ function renderTablaAnual() {
 
         if (!acumulados.has(id)) {
           acumulados.set(id, {
-            id,
-            nombre: eq.displayName,
-            escudo: eq.logos?.at(0)?.href || "",
+            id, nombre: eq.displayName, escudo: eq.logos?.at(0)?.href || "",
             pts: 0, pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0, dg: 0
           });
         }
@@ -589,7 +714,6 @@ function renderTablaAnual() {
     return null;
   };
 
-  // Detectar quién desciende por Tabla Anual (si el último ya desciende por Promedios, corre al anteúltimo)
   const idDescensoPromedio = obtenerEquipoDescensoPromedio();
   let idDescensoAnual = null;
   for (let i = listaAnual.length - 1; i >= 0; i--) {
@@ -607,17 +731,7 @@ function renderTablaAnual() {
     <div class="titulo-seccion">TABLA GENERAL ANUAL ${anioActivo} (COPAS ${anioCopa} Y DESCENSO)</div>
     <table>
       <thead>
-        <tr>
-          <th>#</th>
-          <th style="text-align:left;">Equipo</th>
-          <th>Pts</th>
-          <th>PJ</th>
-          <th>G</th>
-          <th>E</th>
-          <th>P</th>
-          <th>DG</th>
-          <th style="text-align:left;">Destino</th>
-        </tr>
+        <tr><th>#</th><th style="text-align:left;">Equipo</th><th>Pts</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th style="text-align:left;">Destino</th></tr>
       </thead>
       <tbody>
         ${listaAnual.map((eq, idx) => {
@@ -668,7 +782,6 @@ function renderTablaAnual() {
     </div>
   `;
 }
-
 function renderPromedios() {
   const cont = document.getElementById("contenedor-promedios");
   const equipos = new Map();
@@ -684,12 +797,8 @@ function renderPromedios() {
 
         if (!equipos.has(id)) {
           equipos.set(id, {
-            id,
-            nombre: eq.displayName,
-            escudo: eq.logos?.at(0)?.href || "",
-            p1: 0, pj1: 0,
-            p2: 0, pj2: 0,
-            p3: 0, pj3: 0
+            id, nombre: eq.displayName, escudo: eq.logos?.at(0)?.href || "",
+            p1: 0, pj1: 0, p2: 0, pj2: 0, p3: 0, pj3: 0
           });
         }
         const reg = equipos.get(id);
@@ -727,10 +836,7 @@ function renderPromedios() {
     const pjTotales = eq.pj1 + eq.pj2 + eq.pj3;
     const prom = pjTotales > 0 ? (ptsTotales / pjTotales) : 0;
     return { ...eq, ptsTotales, pjTotales, prom };
-  }).sort((a, b) => {
-    if (b.prom !== a.prom) return b.prom - a.prom;
-    return b.ptsTotales - a.ptsTotales;
-  });
+  }).sort((a, b) => (b.prom !== a.prom ? b.prom - a.prom : b.ptsTotales - a.ptsTotales));
 
   if (tabla.length === 0) {
     cont.innerHTML = `<div style="padding:15px; background:#11151c; border:1px solid #1e242d;">No hay datos suficientes para calcular promedios.</div>`;
@@ -741,16 +847,7 @@ function renderPromedios() {
     <div class="titulo-seccion">TABLA DE PROMEDIOS ${anioActivo} (TEMPORADAS ${anio1} · ${anio2} · ${anioActivo})</div>
     <table>
       <thead>
-        <tr>
-          <th>#</th>
-          <th style="text-align:left;">Equipo</th>
-          <th>${anio1}</th>
-          <th>${anio2}</th>
-          <th>${anioActivo}</th>
-          <th>Pts</th>
-          <th>PJ</th>
-          <th>Prom</th>
-        </tr>
+        <tr><th>#</th><th style="text-align:left;">Equipo</th><th>${anio1}</th><th>${anio2}</th><th>${anioActivo}</th><th>Pts</th><th>PJ</th><th>Prom</th></tr>
       </thead>
       <tbody>
         ${tabla.map((eq, idx) => {
@@ -758,7 +855,6 @@ function renderPromedios() {
           const esDescenso = pos === tabla.length;
           const bordeDescenso = esDescenso ? "border-left: 3px solid #f43f5e;" : "";
           const colorProm = esDescenso ? "#f43f5e" : "#10b981";
-
           return `
             <tr>
               <td style="${bordeDescenso} font-weight:700;">${pos}</td>
@@ -791,30 +887,35 @@ function forzarActualizacion() {
   cargarTodo();
 }
 
-cargarTodo();
-
+// SECTOR ESTADÍSTICAS POR EQUIPO Y JUGADOR
 let backupPorAnioCache = {};
+let ligaStatsActiva = "arg";
 let temporadaStatsActiva = "";
+let competicionesActivasStats = new Set();
+let condicionLocaliaStats = "todos";
 
 async function abrirSectorEstadisticas(btn) {
   document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
 
-  document.getElementById("barra-sub-tabs").style.display = "none";
+  configurarSubTabs("", "", false);
   document.getElementById("titulo-torneo-activo").textContent = "Estadísticas - Por Equipo y Jugador";
-
   document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
   document.getElementById("vista-estadisticas").classList.add("active");
 
-  const selectTemp = document.getElementById("stats-temporada");
-  if (selectTemp.options.length === 0) {
-    const aniosDisponibles = [];
-    for (let y = 2026; y <= anioActivo; y++) {
-      aniosDisponibles.push(String(y));
-    }
-    selectTemp.innerHTML = aniosDisponibles.reverse().map(a => `<option value="${a}">${a}</option>`).join("");
-  }
+  await cambiarLigaStats(document.getElementById("stats-liga")?.value || "arg");
+}
 
+async function cambiarLigaStats(liga) {
+  ligaStatsActiva = liga;
+  const selectTemp = document.getElementById("stats-temporada");
+  if (liga === "eng") {
+    selectTemp.innerHTML = `<option value="2026-27">2026-27</option>`;
+  } else {
+    const anios = new Array();
+    for (let y = 2026; y <= anioActivo; y++) anios.push(String(y));
+    selectTemp.innerHTML = anios.reverse().map(a => `<option value="${a}">${a}</option>`).join("");
+  }
   temporadaStatsActiva = selectTemp.value;
   await cargarTemporadaStats(temporadaStatsActiva);
 }
@@ -827,18 +928,30 @@ async function cambiarTemporadaStats(anio) {
 async function cargarTemporadaStats(anio) {
   const selectEq = document.getElementById("stats-equipo");
   selectEq.innerHTML = `<option value="">Cargando equipos...</option>`;
+  const claveCache = `${ligaStatsActiva}_${anio}`;
 
-  if (!backupPorAnioCache[anio]) {
-    try {
-      const res = await fetch(`data/backup/partidos_${anio}.json?v=${Date.now()}`);
-      const data = await res.json();
-      backupPorAnioCache[anio] = Object.values(data.partidos || {});
-    } catch (e) {
-      backupPorAnioCache[anio] = [];
+  if (!backupPorAnioCache[claveCache]) {
+    if (ligaStatsActiva === "eng") {
+      try {
+        const res = await fetch(`data/backup/premier_${anio}.json?v=${Date.now()}`);
+        const data = await res.json();
+        backupPorAnioCache[claveCache] = Object.values(data.partidos || {}).map(p => ({ ...p, competicion_nombre: "Premier League" }));
+      } catch (e) {
+        backupPorAnioCache[claveCache] = new Array();
+      }
+    } else {
+      const [resLiga, resCopa] = await Promise.all([
+        fetch(`data/backup/partidos_${anio}.json?v=${Date.now()}`).then(r => r.json()).catch(() => ({ partidos: {} })),
+        fetch(`data/backup/copa_argentina_${anio}.json?v=${Date.now()}`).then(r => r.json()).catch(() => ({ partidos: {} }))
+      ]);
+      const listaLiga = Object.values(resLiga.partidos || {});
+      const listaCopa = Object.values(resCopa.partidos || {}).map(p => ({ ...p, competicion_nombre: "Copa Argentina" }));
+      backupPorAnioCache[claveCache] = [...listaLiga, ...listaCopa];
     }
   }
 
-  const partidos = backupPorAnioCache[anio];
+  competicionesActivasStats.clear();
+  const partidos = backupPorAnioCache[claveCache];
   const setEquipos = new Set();
   partidos.forEach(p => {
     if (p.local?.nombre) setEquipos.add(p.local.nombre);
@@ -855,32 +968,80 @@ async function cargarTemporadaStats(anio) {
 
   const eqPrevio = selectEq.value;
   selectEq.innerHTML = listaEquipos.map(eq => `<option value="${eq}">${eq}</option>`).join("");
-  if (eqPrevio && listaEquipos.includes(eqPrevio)) {
-    selectEq.value = eqPrevio;
-  }
+  if (eqPrevio && listaEquipos.includes(eqPrevio)) selectEq.value = eqPrevio;
 
   renderDetalleEquipoStats();
 }
+
+function obtenerNombreCompeticion(p) {
+  if (p.competicion_nombre) return p.competicion_nombre;
+  if (p.fase === "apertura") return "Torneo Apertura";
+  if (p.fase === "clausura") return "Torneo Clausura";
+  return "Liga Profesional";
+}
+
+function toggleCompeticionStats(comp) {
+  if (competicionesActivasStats.has(comp)) {
+    if (competicionesActivasStats.size > 1) competicionesActivasStats.delete(comp);
+  } else {
+    competicionesActivasStats.add(comp);
+  }
+  renderDetalleEquipoStats();
+}
+
+function cambiarCondicionStats(cond) {
+  condicionLocaliaStats = cond;
+  renderDetalleEquipoStats();
+}
+
 function renderDetalleEquipoStats() {
   const equipo = document.getElementById("stats-equipo").value;
-  const partidos = backupPorAnioCache[temporadaStatsActiva] || [];
+  const claveCache = `${ligaStatsActiva}_${temporadaStatsActiva}`;
+  const todosPartidos = backupPorAnioCache[claveCache] || new Array();
+
+  const partidosDelEquipo = todosPartidos.filter(
+    p => p.estado === "STATUS_FULL_TIME" && (p.local?.nombre === equipo || p.visitante?.nombre === equipo)
+  );
+
+  const setComps = new Set();
+  partidosDelEquipo.forEach(p => setComps.add(obtenerNombreCompeticion(p)));
+  const listaComps = Array.from(setComps);
+  if (competicionesActivasStats.size === 0 || !listaComps.some(c => competicionesActivasStats.has(c))) {
+    competicionesActivasStats = new Set(listaComps);
+  }
+
+  const contFiltros = document.getElementById("filtros-competiciones-stats");
+  if (contFiltros) {
+    const chipsComps = listaComps.map(c => {
+      const act = competicionesActivasStats.has(c) ? "activo" : "";
+      return `<button class="chip-filtro ${act}" onclick="toggleCompeticionStats('${c}')">${act ? "✓ " : ""}${c}</button>`;
+    }).join("");
+    const chipsCond = [
+      { id: "todos", label: "Todos" },
+      { id: "local", label: "Solo Local" },
+      { id: "visitante", label: "Solo Visitante" }
+    ].map(c => {
+      const act = condicionLocaliaStats === c.id ? "activo" : "";
+      return `<button class="chip-filtro ${act}" onclick="cambiarCondicionStats('${c.id}')">${c.label}</button>`;
+    }).join("");
+
+    contFiltros.innerHTML = `<span style="font-size:11px; color:#64748b; font-weight:700;">Torneos:</span> ${chipsComps} <span style="font-size:11px; color:#64748b; font-weight:700; margin-left:8px;">Condición:</span> ${chipsCond}`;
+  }
 
   document.getElementById("titulo-stats-equipo").textContent = `RESUMEN DEL EQUIPO · ${equipo.toUpperCase()} (${temporadaStatsActiva})`;
   document.getElementById("titulo-stats-jugadores").textContent = `PLANTEL Y ESTADÍSTICAS INDIVIDUALES · ${equipo.toUpperCase()}`;
 
   const eqStats = {
-    pj: 0, golesFavor: 0, golesContra: 0,
-    corners: 0, tiros: 0, tirosArco: 0, tirosBloq: 0,
-    offsides: 0, foulsCom: 0, amarillas: 0, rojas: 0
+    pj: 0, golesFavor: 0, golesContra: 0, corners: 0, tiros: 0, tirosArco: 0,
+    tirosBloq: 0, offsides: 0, foulsCom: 0, amarillas: 0, rojas: 0, atajadas: 0
   };
-
   const jugadoresMap = new Map();
 
-  partidos.forEach(p => {
-    if (p.estado !== "STATUS_FULL_TIME") return;
+  partidosDelEquipo.forEach(p => {
     const esLocal = p.local?.nombre === equipo;
-    const esVisitante = p.visitante?.nombre === equipo;
-    if (!esLocal && !esVisitante) return;
+    if (!competicionesActivasStats.has(obtenerNombreCompeticion(p))) return;
+    if (condicionLocaliaStats === "local" && !esLocal) return;
+    if (condicionLocaliaStats === "visitante" && esLocal) return;
 
     eqStats.pj += 1;
     eqStats.golesFavor += Number(esLocal ? p.local.goles : p.visitante.goles) || 0;
@@ -895,19 +1056,16 @@ function renderDetalleEquipoStats() {
     eqStats.foulsCom += Number(stEq.fouls_cometidos) || 0;
     eqStats.amarillas += Number(stEq.amarillas) || 0;
     eqStats.rojas += Number(stEq.rojas) || 0;
+    eqStats.atajadas += Number(stEq.atajadas) || 0;
 
-    (p.jugadores || []).forEach(j => {
+    (p.jugadores || new Array()).forEach(j => {
       if (j.equipo !== equipo) return;
       const nom = j.jugador;
       if (!jugadoresMap.has(nom)) {
         jugadoresMap.set(nom, {
-          nombre: nom,
-          posicion: j.posicion || "-",
-          pj: 0, goles: 0, asistencias: 0,
-          tiros: 0, tirosArco: 0, tirosBloq: 0,
-          corners: 0, offsides: 0,
-          foulCom: 0, foulRec: 0,
-          amarillas: 0, rojas: 0
+          nombre: nom, posicion: j.posicion || "-", pj: 0, goles: 0, asistencias: 0,
+          tiros: 0, tirosArco: 0, tirosBloq: 0, corners: 0, offsides: 0,
+          foulCom: 0, foulRec: 0, amarillas: 0, rojas: 0, atajadas: 0
         });
       }
       const reg = jugadoresMap.get(nom);
@@ -924,11 +1082,11 @@ function renderDetalleEquipoStats() {
       reg.foulRec += Number(j.foul_recibido) || 0;
       reg.amarillas += Number(j.amarillas) || 0;
       reg.rojas += Number(j.rojas) || 0;
+      reg.atajadas += Number(j.atajadas) || 0;
     });
   });
 
   const prom = (val) => (eqStats.pj > 0 ? (val / eqStats.pj).toFixed(2) : "0.00");
-
   const tarjetas = [
     { label: "Partidos Jugados", val: eqStats.pj, sub: `${eqStats.golesFavor} GF / ${eqStats.golesContra} GC` },
     { label: "Goles a Favor", val: eqStats.golesFavor, sub: `Prom: ${prom(eqStats.golesFavor)} / part` },
@@ -939,16 +1097,11 @@ function renderDetalleEquipoStats() {
     { label: "Offsides", val: eqStats.offsides, sub: `Prom: ${prom(eqStats.offsides)} / part` },
     { label: "Fouls Cometidos", val: eqStats.foulsCom, sub: `Prom: ${prom(eqStats.foulsCom)} / part` },
     { label: "Amarillas", val: eqStats.amarillas, sub: `Prom: ${prom(eqStats.amarillas)} / part` },
-    { label: "Rojas", val: eqStats.rojas, sub: `Prom: ${prom(eqStats.rojas)} / part` }
+    { label: "Rojas", val: eqStats.rojas, sub: `Prom: ${prom(eqStats.rojas)} / part` },
+    { label: "Atajadas", val: eqStats.atajadas, sub: `Prom: ${prom(eqStats.atajadas)} / part` }
   ];
 
-  document.getElementById("resumen-equipo-cards").innerHTML = tarjetas.map(t => `
-    <div class="stat-box">
-      <div class="stat-box-label">${t.label}</div>
-      <div class="stat-box-val">${t.val}</div>
-      <div class="stat-box-prom">${t.sub}</div>
-    </div>
-  `).join("");
+  document.getElementById("resumen-equipo-cards").innerHTML = tarjetas.map(t => `<div class="stat-box"><div class="stat-box-label">${t.label}</div><div class="stat-box-val">${t.val}</div><div class="stat-box-prom">${t.sub}</div></div>`).join("");
 
   const listaJugadores = Array.from(jugadoresMap.values()).sort((a, b) => {
     if (b.goles !== a.goles) return b.goles - a.goles;
@@ -958,346 +1111,11 @@ function renderDetalleEquipoStats() {
 
   const tbody = document.getElementById("tbody-stats-jugadores");
   if (listaJugadores.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="14" style="padding:14px; color:#64748b;">Aún no hay planillas individuales cargadas para este equipo (corré el workflow en Actions).</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="15" style="padding:14px; color:#64748b;">Aún no hay planillas individuales cargadas para este equipo.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = listaJugadores.map(j => `
-    <tr>
-      <td style="text-align:left; font-weight:700; color:#f1f5f9;">${j.nombre}</td>
-      <td style="color:#64748b; font-size:11px;">${j.posicion}</td>
-      <td>${j.pj}</td>
-      <td style="color:#10b981; font-weight:800;">${j.goles}</td>
-      <td style="color:#38bdf8; font-weight:700;">${j.asistencias}</td>
-      <td>${j.tiros}</td>
-      <td>${j.tirosArco}</td>
-      <td>${j.tirosBloq}</td>
-      <td>${j.corners}</td>
-      <td>${j.offsides}</td>
-      <td>${j.foulCom}</td>
-      <td>${j.foulRec}</td>
-      <td style="color:#facc15; font-weight:700;">${j.amarillas}</td>
-      <td style="color:#f43f5e; font-weight:700;">${j.rojas}</td>
-    </tr>
-  `).join("");
-}
-let premierPartidosCache = null;
-let premierPosicionesCache = null;
-
-async function seleccionarPremier(btn) {
-  faseActual = "premier";
-  document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-
-  const subTabs = document.getElementById("barra-sub-tabs");
-  subTabs.style.display = "flex";
-  document.getElementById("titulo-torneo-activo").textContent = "Inglaterra - Premier League 2026/27";
-
-  const tabActiva = document.querySelector(".sub-tab.active");
-  const vistaDestino = tabActiva && tabActiva.textContent.trim() === "Posiciones" ? "posiciones" : "partidos";
-  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
-  document.getElementById(`vista-${vistaDestino}`).classList.add("active");
-
-  if (!premierPartidosCache) {
-    try {
-      const antiCache = `?v=${Date.now()}`;
-      const resBackup = await fetch(`data/backup/premier_2026-27.json${antiCache}`);
-      const dataBackup = await resBackup.json();
-      premierPartidosCache = Object.values(dataBackup.partidos || {}).sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
-      premierPartidosCache.forEach(p => {
-        p.fase = "premier";
-        p.rondaCalculada = p.jornada ? `Fecha ${p.jornada}` : "Jornada";
-      });
-    } catch (e) {
-      premierPartidosCache = [];
-    }
-  }
-
-  if (!premierPosicionesCache) {
-    try {
-      const resPos = await fetch(`data/live/premier_posiciones.json?v=${Date.now()}`);
-      premierPosicionesCache = (await resPos.json()).datos;
-    } catch (e) {
-      premierPosicionesCache = {};
-    }
-  }
-
-  // Cargar fechas y tabla de Premier League en la vista actual
-  const setFechas = new Set();
-  premierPartidosCache.forEach(p => setFechas.add(p.rondaCalculada));
-  fechasDisponibles = Array.from(setFechas);
-
-  const select = document.getElementById("selector-fecha");
-  select.innerHTML = fechasDisponibles.map(f => `<option value="${f}">${f}</option>`).join("");
-  fechaSeleccionada = fechasDisponibles.at(-1) || "";
-  select.value = fechaSeleccionada;
-
-  document.getElementById("titulo-lista-partidos").textContent = `PREMIER LEAGUE · ${fechaSeleccionada.toUpperCase()}`;
-  const filtrados = premierPartidosCache.filter(p => p.rondaCalculada === fechaSeleccionada);
-  renderPartidos(filtrados, "lista-partidos");
-
-  renderPosiciones(premierPosicionesCache);
-  document.getElementById("bloque-llaves").style.display = "none";
+  tbody.innerHTML = listaJugadores.map(j => `<tr><td style="text-align:left; font-weight:700; color:#f1f5f9;">${j.nombre}</td><td style="color:#64748b; font-size:11px;">${j.posicion}</td><td>${j.pj}</td><td style="color:#10b981; font-weight:800;">${j.goles}</td><td style="color:#38bdf8; font-weight:700;">${j.asistencias}</td><td>${j.tiros}</td><td>${j.tirosArco}</td><td>${j.tirosBloq}</td><td>${j.corners}</td><td>${j.offsides}</td><td>${j.foulCom}</td><td>${j.foulRec}</td><td style="color:#facc15; font-weight:700;">${j.amarillas}</td><td style="color:#f43f5e; font-weight:700;">${j.rojas}</td><td style="color:#a855f7; font-weight:700;">${j.atajadas}</td></tr>`).join("");
 }
 
-// Sobrescribir navegación de fechas para que funcione tanto en Argentina como en Premier League
-const _renderFechaOriginal = renderPartidosDeFechaSeleccionada;
-renderPartidosDeFechaSeleccionada = function() {
-  if (faseActual === "premier") {
-    document.getElementById("titulo-lista-partidos").textContent = `PREMIER LEAGUE · ${fechaSeleccionada.toUpperCase()}`;
-    const filtrados = (premierPartidosCache || []).filter(p => p.rondaCalculada === fechaSeleccionada);
-    renderPartidos(filtrados, "lista-partidos");
-    return;
-  }
-  _renderFechaOriginal();
-};
-
-// Soporte para Premier League dentro de Estadísticas
-let ligaStatsActiva = "arg";
-async function cambiarLigaStats(liga) {
-  ligaStatsActiva = liga;
-  const selectTemp = document.getElementById("stats-temporada");
-  if (liga === "eng") {
-    selectTemp.innerHTML = `<option value="2026-27">2026-27</option>`;
-  } else {
-    const anios = [];
-    for (let y = 2026; y <= anioActivo; y++) anios.push(String(y));
-    selectTemp.innerHTML = anios.reverse().map(a => `<option value="${a}">${a}</option>`).join("");
-  }
-  temporadaStatsActiva = selectTemp.value;
-  await cargarTemporadaStats(temporadaStatsActiva);
-}
-
-const _cargarTempOriginal = cargarTemporadaStats;
-cargarTemporadaStats = async function(anio) {
-  const claveCache = `${ligaStatsActiva}_${anio}`;
-  if (ligaStatsActiva === "eng") {
-    if (!backupPorAnioCache[anio]) {
-      try {
-        const res = await fetch(`data/backup/premier_${anio}.json?v=${Date.now()}`);
-        const data = await res.json();
-        backupPorAnioCache[anio] = Object.values(data.partidos || {});
-      } catch (e) {
-        backupPorAnioCache[anio] = [];
-      }
-    }
-  }
-  await _cargarTempOriginal(anio);
-};
-// FILTROS ENCENDIBLES / APAGABLES POR COMPETICIÓN Y LOCALÍA EN ESTADÍSTICAS
-let competicionesActivasStats = new Set();
-let condicionLocaliaStats = "todos"; // "todos" | "local" | "visitante"
-
-function obtenerNombreCompeticion(p) {
-  if (p.competicion_nombre) return p.competicion_nombre;
-  if (ligaStatsActiva === "eng") return "Premier League";
-  if (p.fase === "apertura") return "Torneo Apertura";
-  if (p.fase === "clausura") return "Torneo Clausura";
-  return "Liga Profesional";
-}
-
-function construirChipsCompeticiones(partidosEquipo) {
-  const cont = document.getElementById("filtros-competiciones-stats");
-  if (!cont) return;
-
-  const setComps = new Set();
-  partidosEquipo.forEach(p => setComps.add(obtenerNombreCompeticion(p)));
-
-  // Si es la primera vez o cambiaron las competiciones disponibles, encendemos todas por defecto
-  const listaComps = Array.from(setComps);
-  if (competicionesActivasStats.size === 0 || !listaComps.some(c => competicionesActivasStats.has(c))) {
-    competicionesActivasStats = new Set(listaComps);
-  }
-
-  const chipsCompsHTML = listaComps.map(comp => {
-    const activo = competicionesActivasStats.has(comp) ? "activo" : "";
-    return `<button class="chip-filtro ${activo}" onclick="toggleCompeticionStats('${comp}')">${activo ? "✓ " : ""}${comp}</button>`;
-  }).join("");
-
-  const chipsCondicionHTML = [
-    { id: "todos", label: "Todos" },
-    { id: "local", label: "Solo Local" },
-    { id: "visitante", label: "Solo Visitante" }
-  ].map(c => {
-    const activo = condicionLocaliaStats === c.id ? "activo" : "";
-    return `<button class="chip-filtro ${activo}" onclick="cambiarCondicionStats('${c.id}')">${c.label}</button>`;
-  }).join("");
-
-  cont.innerHTML = `
-    <span style="font-size:11px; color:#64748b; font-weight:700;">Torneos:</span>
-    ${chipsCompsHTML}
-    <span style="font-size:11px; color:#64748b; font-weight:700; margin-left:8px;">Condición:</span>
-    ${chipsCondicionHTML}
-  `;
-}
-
-function toggleCompeticionStats(comp) {
-  if (competicionesActivasStats.has(comp)) {
-    // Evitar apagar la última competición activa para no dejar la pantalla en blanco
-    if (competicionesActivasStats.size > 1) {
-      competicionesActivasStats.delete(comp);
-    }
-  } else {
-    competicionesActivasStats.add(comp);
-  }
-  renderDetalleEquipoStats();
-}
-
-function cambiarCondicionStats(cond) {
-  condicionLocaliaStats = cond;
-  renderDetalleEquipoStats();
-}
-
-// Conectar los filtros con renderDetalleEquipoStats sin romper lo anterior
-const _renderDetalleOriginal = renderDetalleEquipoStats;
-renderDetalleEquipoStats = function() {
-  const equipo = document.getElementById("stats-equipo").value;
-  const todosPartidos = backupPorAnioCache[temporadaStatsActiva] || new Array();
-
-  const partidosDelEquipo = todosPartidos.filter(
-    p => p.estado === "STATUS_FULL_TIME" && (p.local?.nombre === equipo || p.visitante?.nombre === equipo)
-  );
-
-  construirChipsCompeticiones(partidosDelEquipo);
-
-  // Filtrar temporalmente el cache para que el cálculo use solo los torneos encendidos y la localía elegida
-  const filtrados = todosPartidos.filter(p => {
-    if (p.estado !== "STATUS_FULL_TIME") return false;
-    const esLocal = p.local?.nombre === equipo;
-    const esVisitante = p.visitante?.nombre === equipo;
-    if (!esLocal && !esVisitante) return false;
-    if (!competicionesActivasStats.has(obtenerNombreCompeticion(p))) return false;
-    if (condicionLocaliaStats === "local" && !esLocal) return false;
-    if (condicionLocaliaStats === "visitante" && !esVisitante) return false;
-    return true;
-  });
-
-  backupPorAnioCache[temporadaStatsActiva] = filtrados;
-  _renderDetalleOriginal();
-  backupPorAnioCache[temporadaStatsActiva] = todosPartidos;
-};
-
-let copaArgentinaPartidosCache = null;
-
-function asignarRondasCopaArgentina(partidos) {
-  partidos.forEach((p, idx) => {
-    const total = partidos.length;
-    if (total >= 60) {
-      if (idx < 32) p.rondaCalculada = "32avos de Final";
-      else if (idx < 48) p.rondaCalculada = "16avos de Final";
-      else if (idx < 56) p.rondaCalculada = "Octavos de Final";
-      else if (idx < 60) p.rondaCalculada = "Cuartos de Final";
-      else if (idx < 62) p.rondaCalculada = "Semifinal";
-      else p.rondaCalculada = "Final";
-    } else {
-      // Si ESPN trae desde Octavos o 16avos en adelante, alineamos desde el final hacia atrás
-      const faltan = total - idx;
-      if (faltan === 1) p.rondaCalculada = "Final";
-      else if (faltan <= 3) p.rondaCalculada = "Semifinal";
-      else if (faltan <= 7) p.rondaCalculada = "Cuartos de Final";
-      else if (faltan <= 15) p.rondaCalculada = "Octavos de Final";
-      else if (faltan <= 31) p.rondaCalculada = "16avos de Final";
-      else p.rondaCalculada = "32avos de Final";
-    }
-  });
-}
-
-async function seleccionarCopaArgentina(btn) {
-  faseActual = "copa_argentina";
-  document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-
-  // Mostrar barra de 2 botones (Partidos | Llaves) igual que en Apertura y Clausura
-  const subTabs = document.getElementById("barra-sub-tabs");
-  subTabs.style.display = "flex";
-  const botonesTabs = subTabs.querySelectorAll(".sub-tab");
-  if (botonesTabs.length >= 2) {
-    botonesTabs.at(0).textContent = "Partidos";
-    botonesTabs.at(1).textContent = "Llaves";
-  }
-
-  document.getElementById("titulo-torneo-activo").textContent = `Fútbol Argentino - Copa Argentina ${anioActivo}`;
-
-  const tabActiva = document.querySelector(".sub-tab.active");
-  const esSegundaTab = tabActiva && tabActiva !== botonesTabs.at(0);
-  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
-  document.getElementById(esSegundaTab ? "vista-posiciones" : "vista-partidos").classList.add("active");
-
-  if (!copaArgentinaPartidosCache) {
-    try {
-      const res = await fetch(`data/backup/copa_argentina_${anioActivo}.json?v=${Date.now()}`);
-      const data = await res.json();
-      copaArgentinaPartidosCache = Object.values(data.partidos || new Object()).sort((a, b) => (a.fecha || "").localeCompare(b.fecha || ""));
-      asignarRondasCopaArgentina(copaArgentinaPartidosCache);
-    } catch (e) {
-      copaArgentinaPartidosCache = new Array();
-    }
-  }
-
-  const setFechas = new Set();
-  copaArgentinaPartidosCache.forEach(p => setFechas.add(p.rondaCalculada));
-  fechasDisponibles = Array.from(setFechas);
-
-  const select = document.getElementById("selector-fecha");
-  select.innerHTML = fechasDisponibles.map(f => `<option value="${f}">${f}</option>`).join("");
-  fechaSeleccionada = fechasDisponibles.at(-1) || "";
-  select.value = fechaSeleccionada;
-
-  renderPartidosDeFechaSeleccionada();
-
-  // En la segunda pestaña ("Llaves"), ocultar tablas de grupos y mostrar el cuadro eliminatorio
-  document.getElementById("contenedor-tablas").innerHTML = "";
-  renderLlavesEnPosiciones(copaArgentinaPartidosCache, null);
-  document.getElementById("titulo-playoffs").textContent = `CUADRO DE LLAVES - COPA ARGENTINA ${anioActivo}`;
-}
-
-// Restaurar texto "Posiciones" en la segunda pestaña al volver a Clausura, Apertura o Premier
-const _selFaseConCopa = seleccionarFase;
-seleccionarFase = function(fase, btn) {
-  const botonesTabs = document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab");
-  if (botonesTabs.length >= 2) {
-    botonesTabs.at(0).textContent = "Partidos";
-    botonesTabs.at(1).textContent = "Posiciones";
-  }
-  _selFaseConCopa(fase, btn);
-};
-
-const _selPremierConCopa = seleccionarPremier;
-seleccionarPremier = async function(btn) {
-  const botonesTabs = document.getElementById("barra-sub-tabs").querySelectorAll(".sub-tab");
-  if (botonesTabs.length >= 2) {
-    botonesTabs.at(0).textContent = "Partidos";
-    botonesTabs.at(1).textContent = "Posiciones";
-  }
-  await _selPremierConCopa(btn);
-};
-
-// Conectar Copa Argentina en la navegación de fechas
-const _renderFechaConPremier = renderPartidosDeFechaSeleccionada;
-renderPartidosDeFechaSeleccionada = function() {
-  if (faseActual === "copa_argentina") {
-    document.getElementById("titulo-lista-partidos").textContent = `COPA ARGENTINA ${anioActivo} · ${fechaSeleccionada.toUpperCase()}`;
-    const filtrados = (copaArgentinaPartidosCache || new Array()).filter(p => p.rondaCalculada === fechaSeleccionada);
-    renderPartidos(filtrados, "lista-partidos");
-    return;
-  }
-  _renderFechaConPremier();
-};
-
-// Unir Liga Profesional + Copa Argentina en el sector de Estadísticas para que aparezca el chip
-const _cargarTempConPremier = cargarTemporadaStats;
-cargarTemporadaStats = async function(anio) {
-  if (ligaStatsActiva === "arg") {
-    try {
-      const [resLiga, resCopa] = await Promise.all([
-        fetch(`data/backup/partidos_${anio}.json?v=${Date.now()}`).then(r => r.json()).catch(() => ({ partidos: new Object() })),
-        fetch(`data/backup/copa_argentina_${anio}.json?v=${Date.now()}`).then(r => r.json()).catch(() => ({ partidos: new Object() }))
-      ]);
-      const listaLiga = Object.values(resLiga.partidos || new Object());
-      const listaCopa = Object.values(resCopa.partidos || new Object()).map(p => ({ ...p, competicion_nombre: "Copa Argentina" }));
-      backupPorAnioCache[anio] = [...listaLiga, ...listaCopa];
-      competicionesActivasStats.clear();
-    } catch (e) {}
-  }
-  await _cargarTempConPremier(anio);
-};
+cargarTodo();
