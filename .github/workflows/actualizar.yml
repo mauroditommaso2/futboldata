@@ -23,6 +23,10 @@ jobs:
       - name: Ejecutar script de datos y backup
         run: python scripts/descargar.py
 
+      - name: Ejecutar script Premier League
+        run: python scripts/descargar_premier.py
+
+
       - name: Guardar cambios en GitHub
         run: |
           git config --local user.email "action@github.com"
