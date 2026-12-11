@@ -441,3 +441,54 @@ td.nom-eq img {
 .llave-equipo.ganador .llave-goles {
   color: #10b981;
 }
+/* SECTOR ESTADÍSTICAS */
+.stats-grid-equipo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+  background: #11151c;
+  border: 1px solid #1e242d;
+  border-radius: 0 0 6px 6px;
+  padding: 14px;
+}
+
+.stat-box {
+  background: #090b0e;
+  border: 1px solid #242c38;
+  border-radius: 5px;
+  padding: 10px;
+  text-align: center;
+}
+
+.stat-box-label {
+  font-size: 10px;
+  color: #64748b;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.stat-box-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.stat-box-prom {
+  font-size: 11px;
+  color: #10b981;
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.tabla-scroll-x {
+  overflow-x: auto;
+  border: 1px solid #1e242d;
+  border-radius: 0 0 6px 6px;
+}
+
+.tabla-scroll-x table {
+  margin-bottom: 0;
+  border: none;
+  min-width: 720px;
+}
