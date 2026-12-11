@@ -177,6 +177,7 @@ def procesar_eventos(eventos, backup, partidos_lista=None):
             "id": event_id,
             "fecha": fecha,
             "fase": fase,
+            "competicion_nombre": ev.get("competicion_custom", ""),
             "season_type": season_type,
             "torneo": season_name,
             "estadio": estadio,
