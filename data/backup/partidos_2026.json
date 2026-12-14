@@ -8,8 +8,8 @@
       "season_type": 13896,
       "torneo": "clausura---final",
       "estadio": "Estadio Único Diego Armando Maradona",
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FINAL_PEN",
+      "detalle_estado": "FT-Pens",
       "local": {
         "nombre": "Rosario Central",
         "abreviatura": "ROS",
@@ -567554,5 +567554,5 @@
       ]
     }
   },
-  "ultima_actualizacion": "2026-12-11 15:43:36"
+  "ultima_actualizacion": "2026-12-14 15:06:49"
 }
