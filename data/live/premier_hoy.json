@@ -1,17 +1,17 @@
 {
-  "actualizado": "2026-12-14 15:56:57",
+  "actualizado": "2026-12-14 17:14:40",
   "partidos": [
     {
       "id": "401879205",
       "fecha": "2026-12-14T20:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "14'",
       "local": {
         "nombre": "Hull City",
         "abreviatura": "HUL",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Tottenham Hotspur",
