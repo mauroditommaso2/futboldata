@@ -5,48 +5,11 @@ import urllib.request
 from datetime import datetime, timezone, timedelta
 
 RUTA_SALIDA = "data/backup/copa_argentina_2026.json"
+HOST = "site.api." + "espn.com"
 os.makedirs("data/backup", exist_ok=True)
 
-FM_HOST = "www.fotmob." + "com"
-FM_LIGA_URL = f"https://{FM_HOST}/api/leagues?id=10079&season=2026"
-FM_MATCH_URL = f"https://{FM_HOST}/api/matchDetails?matchId="
-
-
-# Normalizar nombres de FotMob al formato exacto que usa tu base de ESPN
-NORMALIZAR_EQUIPOS = {
-    "Boca": "Boca Juniors",
-    "River": "River Plate",
-    "Belgrano": "Belgrano (Córdoba)",
-    "Talleres": "Talleres (Córdoba)",
-    "Instituto": "Instituto (Córdoba)",
-    "Gimnasia La Plata": "Gimnasia La Plata",
-    "Gimnasia": "Gimnasia La Plata",
-    "Gimnasia Mendoza": "Gimnasia (Mendoza)",
-    "Unión": "Unión (Santa Fe)",
-    "Union": "Unión (Santa Fe)",
-    "Central Córdoba": "Central Córdoba (Santiago del Estero)",
-    "Central Cordoba": "Central Córdoba (Santiago del Estero)",
-    "Argentinos": "Argentinos Juniors",
-    "Vélez": "Vélez Sarsfield",
-    "Velez": "Vélez Sarsfield",
-    "Racing": "Racing Club",
-    "Estudiantes": "Estudiantes de La Plata",
-    "Newell's": "Newell's Old Boys",
-    "Newells": "Newell's Old Boys",
-    "Huracán": "Huracán",
-    "Huracan": "Huracán",
-    "Lanús": "Lanús",
-    "Lanus": "Lanús"
-}
-
-def norm_nombre(nom):
-    return NORMALIZAR_EQUIPOS.get(nom, nom)
-
 def obtener_json(url):
-    req = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        "Accept": "application/json"
-    })
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=25) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
@@ -56,162 +19,138 @@ def cargar_existente():
             return json.load(f)
     return {"partidos": {}}
 
-def extraer_detalle_fotmob(match_id, eq_local, eq_vis):
-    url = f"{FM_MATCH_URL}{match_id}"
-    data = obtener_json(url)
-    content = data.get("content", {})
+def extraer_stats(summary_data):
+    boxscore = summary_data.get("boxscore", {})
+    equipos_stats = {}
+    for eq_bloque in boxscore.get("teams", []):
+        eq_nombre = eq_bloque.get("team", {}).get("displayName", "")
+        mapa_eq = {s.get("name", ""): s.get("displayValue", "0") for s in eq_bloque.get("statistics", [])}
+        equipos_stats[eq_nombre] = {
+            "corners": mapa_eq.get("wonCorners", mapa_eq.get("cornerKicks", "0")),
+            "offsides": mapa_eq.get("offsides", "0"),
+            "tiros_totales": mapa_eq.get("totalShots", "0"),
+            "tiros_al_arco": mapa_eq.get("shotsOnTarget", "0"),
+            "tiros_bloqueados": mapa_eq.get("blockedShots", "0"),
+            "fouls_cometidos": mapa_eq.get("foulsCommitted", "0"),
+            "amarillas": mapa_eq.get("yellowCards", "0"),
+            "rojas": mapa_eq.get("redCards", "0"),
+            "atajadas": mapa_eq.get("saves", "0")
+        }
 
-    # 1. Estadísticas por equipo
-    stats_eq = {
-        eq_local: {"corners": "0", "offsides": "0", "tiros_totales": "0", "tiros_al_arco": "0", "tiros_bloqueados": "0", "fouls_cometidos": "0", "amarillas": "0", "rojas": "0", "atajadas": "0"},
-        eq_vis: {"corners": "0", "offsides": "0", "tiros_totales": "0", "tiros_al_arco": "0", "tiros_bloqueados": "0", "fouls_cometidos": "0", "amarillas": "0", "rojas": "0", "atajadas": "0"}
-    }
-
-    mapa_claves = {
-        "Corners": "corners",
-        "Offsides": "offsides",
-        "Total shots": "tiros_totales",
-        "Shots on target": "tiros_al_arco",
-        "Blocked shots": "tiros_bloqueados",
-        "Fouls committed": "fouls_cometidos",
-        "Yellow cards": "amarillas",
-        "Red cards": "rojas",
-        "Keeper saves": "atajadas"
-    }
-
-    for bloque in content.get("stats", {}).get("Periods", {}).get("All", {}).get("stats", []):
-        for item in bloque.get("stats", []):
-            titulo = item.get("title", "")
-            vals = item.get("stats", [])
-            if titulo in mapa_claves and len(vals) >= 2:
-                clave = mapa_claves[titulo]
-                stats_eq[eq_local][clave] = str(vals[0] or "0")
-                stats_eq[eq_vis][clave] = str(vals[1] or "0")
-
-    # 2. Estadísticas individuales por jugador
-    jugadores = []
-    player_stats = content.get("playerStats", {})
-    lineup = content.get("lineup", {})
-    equipos_lineup = [
-        (eq_local, lineup.get("homeTeam", {})),
-        (eq_vis, lineup.get("awayTeam", {}))
-    ]
-
-    for eq_nom, team_obj in equipos_lineup:
-        lista_jugs = []
-        for linea in team_obj.get("starters", []):
-            if isinstance(linea, dict):
-                lista_jugs.append((linea, True))
-        for sup in team_obj.get("subs", []):
-            if isinstance(sup, dict) and sup.get("minutesPlayed", 0) > 0:
-                lista_jugs.append((sup, False))
-
-        for jug, es_titular in lista_jugs:
-            pid = str(jug.get("id", ""))
-            p_nom = jug.get("name", "")
-            if not p_nom:
+    jugadores_stats = []
+    for roster_eq in summary_data.get("rosters", []):
+        eq_nombre = roster_eq.get("team", {}).get("displayName", "")
+        for entry in roster_eq.get("roster", []):
+            info = entry.get("athlete", {})
+            nom = info.get("displayName", "")
+            if not nom:
                 continue
-            p_det = player_stats.get(pid, {})
-            flat = {}
-            for grp in p_det.get("stats", []):
-                for k, v in grp.get("stats", {}).items():
-                    flat[k] = str(v.get("stat", {}).get("value", "0") if isinstance(v, dict) else v)
-
-            jugadores.append({
-                "equipo": eq_nom,
-                "jugador": p_nom,
+            es_titular = entry.get("starter", False)
+            entro = entry.get("subbedIn", False)
+            if not es_titular and not entro:
+                continue
+            s_map = {st.get("name", ""): st.get("displayValue", "0") for st in entry.get("stats", [])}
+            jugadores_stats.append({
+                "equipo": eq_nombre,
+                "jugador": nom,
                 "titular": es_titular,
-                "posicion": jug.get("positionStringShort", ""),
-                "goles": flat.get("Goals", "0"),
-                "asistencias": flat.get("Assists", "0"),
-                "amarillas": flat.get("Yellow cards", "0"),
-                "rojas": flat.get("Red cards", "0"),
-                "corners": flat.get("Corners", "0"),
-                "tiros": flat.get("Total shots", "0"),
-                "tiros_al_arco": flat.get("Shots on target", "0"),
-                "tiros_bloqueados": flat.get("Blocked shots", "0"),
-                "offsides": flat.get("Offsides", "0"),
-                "foul_cometido": flat.get("Fouls committed", "0"),
-                "foul_recibido": flat.get("Was fouled", "0"),
-                "atajadas": flat.get("Saves", "0")
+                "posicion": entry.get("position", {}).get("abbreviation", ""),
+                "goles": s_map.get("totalGoals", "0"),
+                "asistencias": s_map.get("goalAssists", "0"),
+                "amarillas": s_map.get("yellowCards", "0"),
+                "rojas": s_map.get("redCards", "0"),
+                "corners": s_map.get("wonCorners", "0"),
+                "tiros": s_map.get("totalShots", "0"),
+                "tiros_al_arco": s_map.get("shotsOnTarget", "0"),
+                "tiros_bloqueados": s_map.get("blockedShots", "0"),
+                "offsides": s_map.get("offsides", "0"),
+                "foul_cometido": s_map.get("foulsCommitted", "0"),
+                "foul_recibido": s_map.get("foulsSuffered", "0"),
+                "atajadas": s_map.get("saves", "0")
             })
-
-    return stats_eq, jugadores
+    return equipos_stats, jugadores_stats
 
 def main():
     ahora_arg = datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%d %H:%M:%S")
     backup = cargar_existente()
-    # Si solo estaba el partido suelto de ESPN (1 partido), lo reemplazamos por el cuadro completo de 63 partidos
-    if len(backup.get("partidos", {})) <= 2:
-        backup = {"partidos": {}}
 
-    print("Consultando Copa Argentina 2026...")
-    # FotMob League ID 10079 = Copa Argentina
-    data_liga = obtener_json(FM_LIGA_URL)
-    todos_matches = data_liga.get("matches", {}).get("allMatches", [])
+    # Consultar los equipos de Primera División y Nacional para rescatar todos sus cruces de Copa Argentina 2026
+    ids_equipos = set()
+    for liga_eq in ["arg.1", "arg.2"]:
+        try:
+            t_data = obtener_json(f"https://{HOST}/apis/site/v2/sports/soccer/{liga_eq}/teams?limit=100")
+            for item in t_data.get("sports", [{}])[0].get("leagues", [{}])[0].get("teams", []):
+                tid = item.get("team", {}).get("id")
+                if tid:
+                    ids_equipos.add(tid)
+        except Exception:
+            continue
 
+    print(f"Revisando calendario 2026 de {len(ids_equipos)} equipos argentinos...")
     nuevos = 0
-    for m in todos_matches:
-        mid = f"fm_{m.get('id')}"
-        status = m.get("status", {})
-        finalizado = status.get("finished", False)
-        fecha_utc = status.get("utcTime", "")
 
-        home = m.get("home", {})
-        away = m.get("away", {})
-        eq_local = norm_nombre(home.get("name", ""))
-        eq_vis = norm_nombre(away.get("name", ""))
+    for tid in sorted(list(ids_equipos)):
+        try:
+            sched = obtener_json(f"https://{HOST}/apis/site/v2/sports/soccer/arg.1/teams/{tid}/schedule?season=2026")
+            for ev in sched.get("events", []):
+                eid = str(ev.get("id", ""))
+                if not eid:
+                    continue
+                # Verificar si el partido es de Copa Argentina (por slug o nombre de torneo)
+                texto_ev = json.dumps(ev).lower()
+                if "copa argentina" not in texto_ev and "arg.copa" not in texto_ev:
+                    continue
 
-        score_str = status.get("scoreStr", "0 - 0")
-        partes_sc = [s.strip() for s in score_str.split("-")] if "-" in score_str else ["0", "0"]
-        goles_l = partes_sc[0] if finalizado else "0"
-        goles_v = partes_sc[1] if finalizado else "0"
+                existente = backup["partidos"].get(eid, {})
+                if len(existente.get("jugadores", [])) > 0:
+                    continue
 
-        ronda_raw = str(m.get("round", "") or m.get("roundName", ""))
-        partido_obj = {
-            "id": mid,
-            "fecha": fecha_utc,
-            "fase": "copa_argentina",
-            "competicion_nombre": "Copa Argentina",
-            "ronda_origen": ronda_raw,
-            "estado": "STATUS_FULL_TIME" if finalizado else "STATUS_SCHEDULED",
-            "detalle_estado": status.get("reason", {}).get("short", "FT") if finalizado else "Programado",
-            "local": {
-                "nombre": eq_local,
-                "abreviatura": eq_local[:3].upper(),
-                "escudo": f"https://fotmob.com{home.get('id')}.png",
-                "goles": goles_l
-            },
-            "visitante": {
-                "nombre": eq_vis,
-                "abreviatura": eq_vis[:3].upper(),
-                "escudo": f"https://fotmob.com{home.get('id')}.png",
-                "goles": goles_v
-            }
-        }
+                # Consultar detalle completo del partido en arg.copa
+                summary = obtener_json(f"https://{HOST}/apis/site/v2/sports/soccer/arg.copa/summary?event={eid}")
+                header = summary.get("header", {})
+                comp = header.get("competitions", [{}])[0]
+                competitors = comp.get("competitors", [])
+                if len(competitors) < 2:
+                    continue
 
-        existente = backup["partidos"].get(mid, {})
-        ya_completo = len(existente.get("jugadores", [])) > 0
+                local = next((c for c in competitors if c.get("homeAway") == "home"), competitors[0])
+                visitante = next((c for c in competitors if c.get("homeAway") == "away"), competitors[1])
+                estado_tipo = comp.get("status", {}).get("type", {}).get("name", "STATUS_FULL_TIME")
+                estado_texto = comp.get("status", {}).get("type", {}).get("shortDetail", "FT")
 
-        if finalizado and not ya_completo:
-            try:
-                st_eq, jugs = extraer_detalle_fotmob(m.get("id"), eq_local, eq_vis)
-                partido_obj["stats_equipos"] = st_eq
-                partido_obj["jugadores"] = jugs
-                backup["partidos"][mid] = partido_obj
+                eq_stats, jug_stats = extraer_stats(summary)
+                backup["partidos"][eid] = {
+                    "id": eid,
+                    "fecha": comp.get("date", ev.get("date", "")),
+                    "fase": "copa_argentina",
+                    "competicion_nombre": "Copa Argentina",
+                    "estado": estado_tipo,
+                    "detalle_estado": estado_texto,
+                    "local": {
+                        "nombre": local.get("team", {}).get("displayName", ""),
+                        "abreviatura": local.get("team", {}).get("abbreviation", ""),
+                        "escudo": local.get("team", {}).get("logos", [{}])[0].get("href", ""),
+                        "goles": str(local.get("score", "0"))
+                    },
+                    "visitante": {
+                        "nombre": visitante.get("team", {}).get("displayName", ""),
+                        "abreviatura": visitante.get("team", {}).get("abbreviation", ""),
+                        "escudo": visitante.get("team", {}).get("logos", [{}])[0].get("href", ""),
+                        "goles": str(visitante.get("score", "0"))
+                    },
+                    "stats_equipos": eq_stats,
+                    "jugadores": jug_stats
+                }
                 nuevos += 1
-                time.sleep(0.25)
-            except Exception as e:
-                print(f"Aviso detalle partido {mid}: {e}")
-                backup["partidos"][mid] = partido_obj
-        elif not ya_completo:
-            backup["partidos"][mid] = partido_obj
+                time.sleep(0.15)
+        except Exception:
+            continue
 
     backup["ultima_actualizacion"] = ahora_arg
     with open(RUTA_SALIDA, "w", encoding="utf-8") as f:
         json.dump(backup, f, ensure_ascii=False, indent=2)
 
-    print(f"Copa Argentina 2026 guardada. Nuevos con stats: {nuevos}. Total partidos: {len(backup['partidos'])}")
+    print(f"Copa Argentina 2026 lista. Nuevos: {nuevos}. Total partidos: {len(backup['partidos'])}")
 
 if __name__ == "__main__":
     main()
