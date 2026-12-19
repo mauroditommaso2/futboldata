@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-19 14:53:49",
+  "actualizado": "2026-12-19 15:27:00",
   "partidos": [
     {
       "id": "401879203",
@@ -81,13 +81,13 @@
       "id": "401879200",
       "fecha": "2026-12-19T17:30Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "24'",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Liverpool",
         "abreviatura": "LIV",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Tottenham Hotspur",
