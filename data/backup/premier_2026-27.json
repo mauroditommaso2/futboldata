@@ -82604,19 +82604,19 @@
       "id": "401879200",
       "fecha": "2026-12-19T17:30Z",
       "jornada": 0,
-      "estado": "STATUS_HALFTIME",
-      "detalle_estado": "HT",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "86'",
       "local": {
         "nombre": "Liverpool",
         "abreviatura": "LIV",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
-        "goles": "1"
+        "goles": "2"
       },
       "visitante": {
         "nombre": "Tottenham Hotspur",
         "abreviatura": "TOT",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
-        "goles": "0"
+        "goles": "1"
       }
     },
     "401878739": {
@@ -86895,5 +86895,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-19 15:27:00"
+  "ultima_actualizacion": "2026-12-19 16:12:47"
 }
