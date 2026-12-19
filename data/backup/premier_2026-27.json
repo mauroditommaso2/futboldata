@@ -80860,8 +80860,8 @@
       "id": "401878740",
       "fecha": "2026-12-19T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "27'",
       "local": {
         "nombre": "AFC Bournemouth",
         "abreviatura": "BOU",
@@ -80879,8 +80879,8 @@
       "id": "401879201",
       "fecha": "2026-12-19T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "28'",
       "local": {
         "nombre": "Leeds United",
         "abreviatura": "LEE",
@@ -80898,8 +80898,8 @@
       "id": "401879199",
       "fecha": "2026-12-19T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "26'",
       "local": {
         "nombre": "Manchester City",
         "abreviatura": "MNC",
@@ -85208,5 +85208,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-19 11:57:32"
+  "ultima_actualizacion": "2026-12-19 12:27:36"
 }
