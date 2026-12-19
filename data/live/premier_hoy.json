@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-19 12:58:49",
+  "actualizado": "2026-12-19 13:32:44",
   "partidos": [
     {
       "id": "401879203",
@@ -24,8 +24,8 @@
       "id": "401878740",
       "fecha": "2026-12-19T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_HALFTIME",
-      "detalle_estado": "HT",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "75'",
       "local": {
         "nombre": "AFC Bournemouth",
         "abreviatura": "BOU",
@@ -43,8 +43,8 @@
       "id": "401879201",
       "fecha": "2026-12-19T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_HALFTIME",
-      "detalle_estado": "HT",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "69'",
       "local": {
         "nombre": "Leeds United",
         "abreviatura": "LEE",
@@ -62,8 +62,8 @@
       "id": "401879199",
       "fecha": "2026-12-19T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_HALFTIME",
-      "detalle_estado": "HT",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "69'",
       "local": {
         "nombre": "Manchester City",
         "abreviatura": "MNC",
