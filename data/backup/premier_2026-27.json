@@ -82604,8 +82604,8 @@
       "id": "401879200",
       "fecha": "2026-12-19T17:30Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "24'",
       "local": {
         "nombre": "Liverpool",
         "abreviatura": "LIV",
@@ -86895,5 +86895,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-19 14:21:38"
+  "ultima_actualizacion": "2026-12-19 14:53:49"
 }
