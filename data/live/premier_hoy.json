@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-19 12:27:36",
+  "actualizado": "2026-12-19 12:58:49",
   "partidos": [
     {
       "id": "401879203",
@@ -24,13 +24,13 @@
       "id": "401878740",
       "fecha": "2026-12-19T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "27'",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "AFC Bournemouth",
         "abreviatura": "BOU",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/349.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Coventry City",
@@ -43,8 +43,8 @@
       "id": "401879201",
       "fecha": "2026-12-19T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "28'",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Leeds United",
         "abreviatura": "LEE",
@@ -62,13 +62,13 @@
       "id": "401879199",
       "fecha": "2026-12-19T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "26'",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Manchester City",
         "abreviatura": "MNC",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Hull City",
