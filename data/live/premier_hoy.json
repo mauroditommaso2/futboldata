@@ -1,12 +1,12 @@
 {
-  "actualizado": "2026-12-19 10:32:16",
+  "actualizado": "2026-12-19 11:23:31",
   "partidos": [
     {
       "id": "401879203",
       "fecha": "2026-12-19T12:30Z",
       "jornada": 0,
-      "estado": "STATUS_HALFTIME",
-      "detalle_estado": "HT",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "90'+4'",
       "local": {
         "nombre": "Brentford",
         "abreviatura": "BRE",
@@ -17,7 +17,7 @@
         "nombre": "Newcastle United",
         "abreviatura": "NEW",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
-        "goles": "1"
+        "goles": "4"
       }
     },
     {
