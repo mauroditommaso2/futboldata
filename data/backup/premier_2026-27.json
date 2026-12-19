@@ -80273,8 +80273,8 @@
       "id": "401879203",
       "fecha": "2026-12-19T12:30Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "7'",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Brentford",
         "abreviatura": "BRE",
@@ -80285,7 +80285,7 @@
         "nombre": "Newcastle United",
         "abreviatura": "NEW",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
-        "goles": "0"
+        "goles": "1"
       }
     },
     "401878740": {
@@ -84640,5 +84640,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-19 09:37:21"
+  "ultima_actualizacion": "2026-12-19 10:32:16"
 }
