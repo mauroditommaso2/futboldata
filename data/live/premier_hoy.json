@@ -1,17 +1,17 @@
 {
-  "actualizado": "2026-12-19 08:57:32",
+  "actualizado": "2026-12-19 09:37:21",
   "partidos": [
     {
       "id": "401879203",
       "fecha": "2026-12-19T12:30Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "7'",
       "local": {
         "nombre": "Brentford",
         "abreviatura": "BRE",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Newcastle United",
