@@ -1,99 +1,80 @@
 {
-  "actualizado": "2026-12-20 04:43:17",
+  "actualizado": "2026-12-20 05:35:01",
   "partidos": [
     {
-      "id": "401879203",
-      "fecha": "2026-12-19T12:30Z",
+      "id": "401878739",
+      "fecha": "2026-12-20T14:00Z",
       "jornada": 0,
-      "estado": "STATUS_FULL_TIME",
-      "detalle_estado": "FT",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "Scheduled",
       "local": {
-        "nombre": "Brentford",
-        "abreviatura": "BRE",
-        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png",
-        "goles": "1"
+        "nombre": "Brighton & Hove Albion",
+        "abreviatura": "BHA",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
+        "goles": "0"
       },
       "visitante": {
-        "nombre": "Newcastle United",
-        "abreviatura": "NEW",
-        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
-        "goles": "4"
-      }
-    },
-    {
-      "id": "401878740",
-      "fecha": "2026-12-19T15:00Z",
-      "jornada": 0,
-      "estado": "STATUS_FULL_TIME",
-      "detalle_estado": "FT",
-      "local": {
-        "nombre": "AFC Bournemouth",
-        "abreviatura": "BOU",
-        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/349.png",
-        "goles": "1"
-      },
-      "visitante": {
-        "nombre": "Coventry City",
-        "abreviatura": "COV",
-        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png",
-        "goles": "1"
-      }
-    },
-    {
-      "id": "401879201",
-      "fecha": "2026-12-19T15:00Z",
-      "jornada": 0,
-      "estado": "STATUS_FULL_TIME",
-      "detalle_estado": "FT",
-      "local": {
-        "nombre": "Leeds United",
-        "abreviatura": "LEE",
-        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png",
-        "goles": "3"
-      },
-      "visitante": {
-        "nombre": "Fulham",
-        "abreviatura": "FUL",
-        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+        "nombre": "Ipswich Town",
+        "abreviatura": "IPS",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png",
         "goles": "0"
       }
     },
     {
-      "id": "401879199",
-      "fecha": "2026-12-19T15:00Z",
+      "id": "401879198",
+      "fecha": "2026-12-20T14:00Z",
       "jornada": 0,
-      "estado": "STATUS_FULL_TIME",
-      "detalle_estado": "FT",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "Scheduled",
       "local": {
-        "nombre": "Manchester City",
-        "abreviatura": "MNC",
-        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
-        "goles": "2"
+        "nombre": "Nottingham Forest",
+        "abreviatura": "NFO",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png",
+        "goles": "0"
       },
       "visitante": {
-        "nombre": "Hull City",
-        "abreviatura": "HUL",
-        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png",
-        "goles": "1"
+        "nombre": "Everton",
+        "abreviatura": "EVE",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png",
+        "goles": "0"
       }
     },
     {
-      "id": "401879200",
-      "fecha": "2026-12-19T17:30Z",
+      "id": "401878738",
+      "fecha": "2026-12-20T14:00Z",
       "jornada": 0,
-      "estado": "STATUS_FULL_TIME",
-      "detalle_estado": "FT",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "Scheduled",
       "local": {
-        "nombre": "Liverpool",
-        "abreviatura": "LIV",
-        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
-        "goles": "2"
+        "nombre": "Sunderland",
+        "abreviatura": "SUN",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png",
+        "goles": "0"
       },
       "visitante": {
-        "nombre": "Tottenham Hotspur",
-        "abreviatura": "TOT",
-        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
-        "goles": "1"
+        "nombre": "Crystal Palace",
+        "abreviatura": "CRY",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401879204",
+      "fecha": "2026-12-20T16:30Z",
+      "jornada": 0,
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "Scheduled",
+      "local": {
+        "nombre": "Arsenal",
+        "abreviatura": "ARS",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Manchester United",
+        "abreviatura": "MAN",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
+        "goles": "0"
       }
     }
   ]
