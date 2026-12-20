@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-20 15:07:12",
+  "actualizado": "2026-12-20 16:13:44",
   "datos": {
     "uid": "s:600~l:700",
     "id": "23",
@@ -86,8 +86,8 @@
                   "description": "Number of Games Played",
                   "abbreviation": "GP",
                   "type": "gamesplayed",
-                  "value": 15.0,
-                  "displayValue": "15"
+                  "value": 16.0,
+                  "displayValue": "16"
                 },
                 {
                   "name": "losses",
@@ -106,8 +106,8 @@
                   "description": "Goal Difference",
                   "abbreviation": "GD",
                   "type": "pointdifferential",
-                  "value": 13.0,
-                  "displayValue": "+13"
+                  "value": 14.0,
+                  "displayValue": "+14"
                 },
                 {
                   "name": "points",
@@ -116,8 +116,8 @@
                   "description": "Points",
                   "abbreviation": "P",
                   "type": "points",
-                  "value": 34.0,
-                  "displayValue": "34"
+                  "value": 37.0,
+                  "displayValue": "37"
                 },
                 {
                   "name": "pointsAgainst",
@@ -126,8 +126,8 @@
                   "description": "Goals Against",
                   "abbreviation": "A",
                   "type": "pointsagainst",
-                  "value": 12.0,
-                  "displayValue": "12"
+                  "value": 14.0,
+                  "displayValue": "14"
                 },
                 {
                   "name": "pointsFor",
@@ -136,8 +136,8 @@
                   "description": "Goals For",
                   "abbreviation": "F",
                   "type": "pointsfor",
-                  "value": 25.0,
-                  "displayValue": "25"
+                  "value": 28.0,
+                  "displayValue": "28"
                 },
                 {
                   "name": "ties",
@@ -156,8 +156,8 @@
                   "description": "Wins",
                   "abbreviation": "W",
                   "type": "wins",
-                  "value": 10.0,
-                  "displayValue": "10"
+                  "value": 11.0,
+                  "displayValue": "11"
                 },
                 {
                   "name": "advanced",
@@ -217,8 +217,8 @@
                   "shortDisplayName": "OVER",
                   "description": "Overall Record",
                   "type": "total",
-                  "summary": "10-4-1",
-                  "displayValue": "10-4-1"
+                  "summary": "11-4-1",
+                  "displayValue": "11-4-1"
                 }
               ]
             },
@@ -3617,8 +3617,8 @@
                   "description": "Number of Games Played",
                   "abbreviation": "GP",
                   "type": "gamesplayed",
-                  "value": 15.0,
-                  "displayValue": "15"
+                  "value": 16.0,
+                  "displayValue": "16"
                 },
                 {
                   "name": "losses",
@@ -3627,8 +3627,8 @@
                   "description": "Losses",
                   "abbreviation": "L",
                   "type": "losses",
-                  "value": 8.0,
-                  "displayValue": "8"
+                  "value": 9.0,
+                  "displayValue": "9"
                 },
                 {
                   "name": "pointDifferential",
@@ -3637,8 +3637,8 @@
                   "description": "Goal Difference",
                   "abbreviation": "GD",
                   "type": "pointdifferential",
-                  "value": -13.0,
-                  "displayValue": "-13"
+                  "value": -14.0,
+                  "displayValue": "-14"
                 },
                 {
                   "name": "points",
@@ -3657,8 +3657,8 @@
                   "description": "Goals Against",
                   "abbreviation": "A",
                   "type": "pointsagainst",
-                  "value": 32.0,
-                  "displayValue": "32"
+                  "value": 35.0,
+                  "displayValue": "35"
                 },
                 {
                   "name": "pointsFor",
@@ -3667,8 +3667,8 @@
                   "description": "Goals For",
                   "abbreviation": "F",
                   "type": "pointsfor",
-                  "value": 19.0,
-                  "displayValue": "19"
+                  "value": 21.0,
+                  "displayValue": "21"
                 },
                 {
                   "name": "ties",
@@ -3748,8 +3748,8 @@
                   "shortDisplayName": "OVER",
                   "description": "Overall Record",
                   "type": "total",
-                  "summary": "2-5-8",
-                  "displayValue": "2-5-8"
+                  "summary": "2-5-9",
+                  "displayValue": "2-5-9"
                 }
               ]
             }
