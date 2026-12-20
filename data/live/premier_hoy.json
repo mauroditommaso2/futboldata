@@ -1,17 +1,17 @@
 {
-  "actualizado": "2026-12-20 11:41:29",
+  "actualizado": "2026-12-20 12:29:05",
   "partidos": [
     {
       "id": "401878739",
       "fecha": "2026-12-20T14:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "41'",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "70'",
       "local": {
         "nombre": "Brighton & Hove Albion",
         "abreviatura": "BHA",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
-        "goles": "1"
+        "goles": "3"
       },
       "visitante": {
         "nombre": "Ipswich Town",
@@ -24,13 +24,13 @@
       "id": "401879198",
       "fecha": "2026-12-20T14:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "41'",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "65'",
       "local": {
         "nombre": "Nottingham Forest",
         "abreviatura": "NFO",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png",
-        "goles": "0"
+        "goles": "2"
       },
       "visitante": {
         "nombre": "Everton",
@@ -44,18 +44,18 @@
       "fecha": "2026-12-20T14:00Z",
       "jornada": 0,
       "estado": "STATUS_IN_PROGRESS",
-      "detalle_estado": "42'",
+      "detalle_estado": "69'",
       "local": {
         "nombre": "Sunderland",
         "abreviatura": "SUN",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Crystal Palace",
         "abreviatura": "CRY",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
-        "goles": "1"
+        "goles": "2"
       }
     },
     {
