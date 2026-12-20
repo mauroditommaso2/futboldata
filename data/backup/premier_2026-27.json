@@ -83174,13 +83174,13 @@
       "id": "401878739",
       "fecha": "2026-12-20T14:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "41'",
       "local": {
         "nombre": "Brighton & Hove Albion",
         "abreviatura": "BHA",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Ipswich Town",
@@ -83193,8 +83193,8 @@
       "id": "401879198",
       "fecha": "2026-12-20T14:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "41'",
       "local": {
         "nombre": "Nottingham Forest",
         "abreviatura": "NFO",
@@ -83212,8 +83212,8 @@
       "id": "401878738",
       "fecha": "2026-12-20T14:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_IN_PROGRESS",
+      "detalle_estado": "42'",
       "local": {
         "nombre": "Sunderland",
         "abreviatura": "SUN",
@@ -83224,7 +83224,7 @@
         "nombre": "Crystal Palace",
         "abreviatura": "CRY",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
-        "goles": "0"
+        "goles": "1"
       }
     },
     "401879204": {
@@ -87446,5 +87446,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-20 10:44:55"
+  "ultima_actualizacion": "2026-12-20 11:41:29"
 }
