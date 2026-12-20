@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-20 12:29:05",
+  "actualizado": "2026-12-20 13:20:41",
   "datos": {
     "uid": "s:600~l:700",
     "id": "23",
@@ -413,6 +413,195 @@
             },
             {
               "team": {
+                "id": "331",
+                "uid": "s:600~t:331",
+                "location": "Brighton & Hove Albion",
+                "name": "Brighton & Hove Albion",
+                "abbreviation": "BHA",
+                "displayName": "Brighton & Hove Albion",
+                "shortDisplayName": "Brighton",
+                "isActive": true,
+                "logos": [
+                  {
+                    "href": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
+                    "width": 500,
+                    "height": 500,
+                    "alt": "",
+                    "rel": [
+                      "full",
+                      "default"
+                    ],
+                    "lastUpdated": "2024-01-04T17:49Z"
+                  }
+                ],
+                "links": [
+                  {
+                    "language": "en-US",
+                    "rel": [
+                      "clubhouse",
+                      "desktop",
+                      "team"
+                    ],
+                    "href": "https://www.espn.com/soccer/club/_/id/331/brighton-hove-albion",
+                    "text": "Clubhouse",
+                    "shortText": "Clubhouse",
+                    "isExternal": false,
+                    "isPremium": false
+                  }
+                ],
+                "isNational": false
+              },
+              "note": {
+                "color": "#81D6AC",
+                "description": "Champions League",
+                "rank": 3
+              },
+              "stats": [
+                {
+                  "name": "gamesPlayed",
+                  "displayName": "Games Played",
+                  "shortDisplayName": "GP",
+                  "description": "Number of Games Played",
+                  "abbreviation": "GP",
+                  "type": "gamesplayed",
+                  "value": 16.0,
+                  "displayValue": "16"
+                },
+                {
+                  "name": "losses",
+                  "displayName": "Losses",
+                  "shortDisplayName": "L",
+                  "description": "Losses",
+                  "abbreviation": "L",
+                  "type": "losses",
+                  "value": 4.0,
+                  "displayValue": "4"
+                },
+                {
+                  "name": "pointDifferential",
+                  "displayName": "Goal Difference",
+                  "shortDisplayName": "GD",
+                  "description": "Goal Difference",
+                  "abbreviation": "GD",
+                  "type": "pointdifferential",
+                  "value": 21.0,
+                  "displayValue": "+21"
+                },
+                {
+                  "name": "points",
+                  "displayName": "Points",
+                  "shortDisplayName": "P",
+                  "description": "Points",
+                  "abbreviation": "P",
+                  "type": "points",
+                  "value": 30.0,
+                  "displayValue": "30"
+                },
+                {
+                  "name": "pointsAgainst",
+                  "displayName": "Goals Against",
+                  "shortDisplayName": "A",
+                  "description": "Goals Against",
+                  "abbreviation": "A",
+                  "type": "pointsagainst",
+                  "value": 11.0,
+                  "displayValue": "11"
+                },
+                {
+                  "name": "pointsFor",
+                  "displayName": "Goals For",
+                  "shortDisplayName": "F",
+                  "description": "Goals For",
+                  "abbreviation": "F",
+                  "type": "pointsfor",
+                  "value": 32.0,
+                  "displayValue": "32"
+                },
+                {
+                  "name": "ties",
+                  "displayName": "Draws",
+                  "shortDisplayName": "D",
+                  "description": "Draws",
+                  "abbreviation": "D",
+                  "type": "ties",
+                  "value": 3.0,
+                  "displayValue": "3"
+                },
+                {
+                  "name": "wins",
+                  "displayName": "Wins",
+                  "shortDisplayName": "W",
+                  "description": "Wins",
+                  "abbreviation": "W",
+                  "type": "wins",
+                  "value": 9.0,
+                  "displayValue": "9"
+                },
+                {
+                  "name": "advanced",
+                  "displayName": "Advanced",
+                  "shortDisplayName": "ADV",
+                  "description": "Advanced",
+                  "abbreviation": "ADV",
+                  "type": "advanced",
+                  "value": 0.0,
+                  "displayValue": "0"
+                },
+                {
+                  "name": "deductions",
+                  "displayName": "Point Deductions",
+                  "shortDisplayName": "Deductions",
+                  "description": "Point Deductions",
+                  "abbreviation": "PD",
+                  "type": "deductions",
+                  "value": 0.0,
+                  "displayValue": ""
+                },
+                {
+                  "name": "ppg",
+                  "displayName": "Points Per Game",
+                  "shortDisplayName": "PPG",
+                  "description": "Points Per Game",
+                  "abbreviation": "PPG",
+                  "type": "ppg",
+                  "value": 0.0,
+                  "displayValue": "0"
+                },
+                {
+                  "name": "rank",
+                  "displayName": "Rank",
+                  "shortDisplayName": "Rank",
+                  "description": "Rank",
+                  "abbreviation": "R",
+                  "type": "rank",
+                  "value": 3.0,
+                  "displayValue": "3"
+                },
+                {
+                  "name": "rankChange",
+                  "displayName": "Rank Change",
+                  "shortDisplayName": "Rank Change",
+                  "description": "Rank Change",
+                  "abbreviation": "RC",
+                  "type": "rankchange",
+                  "value": 0.0,
+                  "displayValue": "0"
+                },
+                {
+                  "id": "0",
+                  "name": "overall",
+                  "abbreviation": "Total",
+                  "displayName": "Overall",
+                  "shortDisplayName": "OVER",
+                  "description": "Overall Record",
+                  "type": "total",
+                  "summary": "9-3-4",
+                  "displayValue": "9-3-4"
+                }
+              ]
+            },
+            {
+              "team": {
                 "id": "364",
                 "uid": "s:600~t:364",
                 "location": "Liverpool",
@@ -454,7 +643,7 @@
               "note": {
                 "color": "#81D6AC",
                 "description": "Champions League",
-                "rank": 3
+                "rank": 4
               },
               "stats": [
                 {
@@ -574,8 +763,8 @@
                   "description": "Rank",
                   "abbreviation": "R",
                   "type": "rank",
-                  "value": 3.0,
-                  "displayValue": "3"
+                  "value": 4.0,
+                  "displayValue": "4"
                 },
                 {
                   "name": "rankChange",
@@ -597,195 +786,6 @@
                   "type": "total",
                   "summary": "8-5-3",
                   "displayValue": "8-5-3"
-                }
-              ]
-            },
-            {
-              "team": {
-                "id": "331",
-                "uid": "s:600~t:331",
-                "location": "Brighton & Hove Albion",
-                "name": "Brighton & Hove Albion",
-                "abbreviation": "BHA",
-                "displayName": "Brighton & Hove Albion",
-                "shortDisplayName": "Brighton",
-                "isActive": true,
-                "logos": [
-                  {
-                    "href": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
-                    "width": 500,
-                    "height": 500,
-                    "alt": "",
-                    "rel": [
-                      "full",
-                      "default"
-                    ],
-                    "lastUpdated": "2024-01-04T17:49Z"
-                  }
-                ],
-                "links": [
-                  {
-                    "language": "en-US",
-                    "rel": [
-                      "clubhouse",
-                      "desktop",
-                      "team"
-                    ],
-                    "href": "https://www.espn.com/soccer/club/_/id/331/brighton-hove-albion",
-                    "text": "Clubhouse",
-                    "shortText": "Clubhouse",
-                    "isExternal": false,
-                    "isPremium": false
-                  }
-                ],
-                "isNational": false
-              },
-              "note": {
-                "color": "#81D6AC",
-                "description": "Champions League",
-                "rank": 4
-              },
-              "stats": [
-                {
-                  "name": "gamesPlayed",
-                  "displayName": "Games Played",
-                  "shortDisplayName": "GP",
-                  "description": "Number of Games Played",
-                  "abbreviation": "GP",
-                  "type": "gamesplayed",
-                  "value": 15.0,
-                  "displayValue": "15"
-                },
-                {
-                  "name": "losses",
-                  "displayName": "Losses",
-                  "shortDisplayName": "L",
-                  "description": "Losses",
-                  "abbreviation": "L",
-                  "type": "losses",
-                  "value": 4.0,
-                  "displayValue": "4"
-                },
-                {
-                  "name": "pointDifferential",
-                  "displayName": "Goal Difference",
-                  "shortDisplayName": "GD",
-                  "description": "Goal Difference",
-                  "abbreviation": "GD",
-                  "type": "pointdifferential",
-                  "value": 17.0,
-                  "displayValue": "+17"
-                },
-                {
-                  "name": "points",
-                  "displayName": "Points",
-                  "shortDisplayName": "P",
-                  "description": "Points",
-                  "abbreviation": "P",
-                  "type": "points",
-                  "value": 27.0,
-                  "displayValue": "27"
-                },
-                {
-                  "name": "pointsAgainst",
-                  "displayName": "Goals Against",
-                  "shortDisplayName": "A",
-                  "description": "Goals Against",
-                  "abbreviation": "A",
-                  "type": "pointsagainst",
-                  "value": 11.0,
-                  "displayValue": "11"
-                },
-                {
-                  "name": "pointsFor",
-                  "displayName": "Goals For",
-                  "shortDisplayName": "F",
-                  "description": "Goals For",
-                  "abbreviation": "F",
-                  "type": "pointsfor",
-                  "value": 28.0,
-                  "displayValue": "28"
-                },
-                {
-                  "name": "ties",
-                  "displayName": "Draws",
-                  "shortDisplayName": "D",
-                  "description": "Draws",
-                  "abbreviation": "D",
-                  "type": "ties",
-                  "value": 3.0,
-                  "displayValue": "3"
-                },
-                {
-                  "name": "wins",
-                  "displayName": "Wins",
-                  "shortDisplayName": "W",
-                  "description": "Wins",
-                  "abbreviation": "W",
-                  "type": "wins",
-                  "value": 8.0,
-                  "displayValue": "8"
-                },
-                {
-                  "name": "advanced",
-                  "displayName": "Advanced",
-                  "shortDisplayName": "ADV",
-                  "description": "Advanced",
-                  "abbreviation": "ADV",
-                  "type": "advanced",
-                  "value": 0.0,
-                  "displayValue": "0"
-                },
-                {
-                  "name": "deductions",
-                  "displayName": "Point Deductions",
-                  "shortDisplayName": "Deductions",
-                  "description": "Point Deductions",
-                  "abbreviation": "PD",
-                  "type": "deductions",
-                  "value": 0.0,
-                  "displayValue": ""
-                },
-                {
-                  "name": "ppg",
-                  "displayName": "Points Per Game",
-                  "shortDisplayName": "PPG",
-                  "description": "Points Per Game",
-                  "abbreviation": "PPG",
-                  "type": "ppg",
-                  "value": 0.0,
-                  "displayValue": "0"
-                },
-                {
-                  "name": "rank",
-                  "displayName": "Rank",
-                  "shortDisplayName": "Rank",
-                  "description": "Rank",
-                  "abbreviation": "R",
-                  "type": "rank",
-                  "value": 4.0,
-                  "displayValue": "4"
-                },
-                {
-                  "name": "rankChange",
-                  "displayName": "Rank Change",
-                  "shortDisplayName": "Rank Change",
-                  "description": "Rank Change",
-                  "abbreviation": "RC",
-                  "type": "rankchange",
-                  "value": 0.0,
-                  "displayValue": "0"
-                },
-                {
-                  "id": "0",
-                  "name": "overall",
-                  "abbreviation": "Total",
-                  "displayName": "Overall",
-                  "shortDisplayName": "OVER",
-                  "description": "Overall Record",
-                  "type": "total",
-                  "summary": "8-3-4",
-                  "displayValue": "8-3-4"
                 }
               ]
             },
@@ -2268,17 +2268,17 @@
             },
             {
               "team": {
-                "id": "368",
-                "uid": "s:600~t:368",
-                "location": "Everton",
-                "name": "Everton",
-                "abbreviation": "EVE",
-                "displayName": "Everton",
-                "shortDisplayName": "Everton",
+                "id": "393",
+                "uid": "s:600~t:393",
+                "location": "Nottingham Forest",
+                "name": "Nottingham Forest",
+                "abbreviation": "NFO",
+                "displayName": "Nottingham Forest",
+                "shortDisplayName": "Nottm Forest",
                 "isActive": true,
                 "logos": [
                   {
-                    "href": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png",
+                    "href": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png",
                     "width": 500,
                     "height": 500,
                     "alt": "",
@@ -2297,7 +2297,7 @@
                       "desktop",
                       "team"
                     ],
-                    "href": "https://www.espn.com/soccer/club/_/id/368/everton",
+                    "href": "https://www.espn.com/soccer/club/_/id/393/nottingham-forest",
                     "text": "Clubhouse",
                     "shortText": "Clubhouse",
                     "isExternal": false,
@@ -2314,8 +2314,8 @@
                   "description": "Number of Games Played",
                   "abbreviation": "GP",
                   "type": "gamesplayed",
-                  "value": 15.0,
-                  "displayValue": "15"
+                  "value": 16.0,
+                  "displayValue": "16"
                 },
                 {
                   "name": "losses",
@@ -2324,8 +2324,8 @@
                   "description": "Losses",
                   "abbreviation": "L",
                   "type": "losses",
-                  "value": 5.0,
-                  "displayValue": "5"
+                  "value": 6.0,
+                  "displayValue": "6"
                 },
                 {
                   "name": "pointDifferential",
@@ -2445,8 +2445,192 @@
                   "shortDisplayName": "OVER",
                   "description": "Overall Record",
                   "type": "total",
-                  "summary": "4-6-5",
-                  "displayValue": "4-6-5"
+                  "summary": "4-6-6",
+                  "displayValue": "4-6-6"
+                }
+              ]
+            },
+            {
+              "team": {
+                "id": "368",
+                "uid": "s:600~t:368",
+                "location": "Everton",
+                "name": "Everton",
+                "abbreviation": "EVE",
+                "displayName": "Everton",
+                "shortDisplayName": "Everton",
+                "isActive": true,
+                "logos": [
+                  {
+                    "href": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png",
+                    "width": 500,
+                    "height": 500,
+                    "alt": "",
+                    "rel": [
+                      "full",
+                      "default"
+                    ],
+                    "lastUpdated": "2024-01-04T17:49Z"
+                  }
+                ],
+                "links": [
+                  {
+                    "language": "en-US",
+                    "rel": [
+                      "clubhouse",
+                      "desktop",
+                      "team"
+                    ],
+                    "href": "https://www.espn.com/soccer/club/_/id/368/everton",
+                    "text": "Clubhouse",
+                    "shortText": "Clubhouse",
+                    "isExternal": false,
+                    "isPremium": false
+                  }
+                ],
+                "isNational": false
+              },
+              "stats": [
+                {
+                  "name": "gamesPlayed",
+                  "displayName": "Games Played",
+                  "shortDisplayName": "GP",
+                  "description": "Number of Games Played",
+                  "abbreviation": "GP",
+                  "type": "gamesplayed",
+                  "value": 16.0,
+                  "displayValue": "16"
+                },
+                {
+                  "name": "losses",
+                  "displayName": "Losses",
+                  "shortDisplayName": "L",
+                  "description": "Losses",
+                  "abbreviation": "L",
+                  "type": "losses",
+                  "value": 6.0,
+                  "displayValue": "6"
+                },
+                {
+                  "name": "pointDifferential",
+                  "displayName": "Goal Difference",
+                  "shortDisplayName": "GD",
+                  "description": "Goal Difference",
+                  "abbreviation": "GD",
+                  "type": "pointdifferential",
+                  "value": -5.0,
+                  "displayValue": "-5"
+                },
+                {
+                  "name": "points",
+                  "displayName": "Points",
+                  "shortDisplayName": "P",
+                  "description": "Points",
+                  "abbreviation": "P",
+                  "type": "points",
+                  "value": 18.0,
+                  "displayValue": "18"
+                },
+                {
+                  "name": "pointsAgainst",
+                  "displayName": "Goals Against",
+                  "shortDisplayName": "A",
+                  "description": "Goals Against",
+                  "abbreviation": "A",
+                  "type": "pointsagainst",
+                  "value": 23.0,
+                  "displayValue": "23"
+                },
+                {
+                  "name": "pointsFor",
+                  "displayName": "Goals For",
+                  "shortDisplayName": "F",
+                  "description": "Goals For",
+                  "abbreviation": "F",
+                  "type": "pointsfor",
+                  "value": 18.0,
+                  "displayValue": "18"
+                },
+                {
+                  "name": "ties",
+                  "displayName": "Draws",
+                  "shortDisplayName": "D",
+                  "description": "Draws",
+                  "abbreviation": "D",
+                  "type": "ties",
+                  "value": 6.0,
+                  "displayValue": "6"
+                },
+                {
+                  "name": "wins",
+                  "displayName": "Wins",
+                  "shortDisplayName": "W",
+                  "description": "Wins",
+                  "abbreviation": "W",
+                  "type": "wins",
+                  "value": 4.0,
+                  "displayValue": "4"
+                },
+                {
+                  "name": "advanced",
+                  "displayName": "Advanced",
+                  "shortDisplayName": "ADV",
+                  "description": "Advanced",
+                  "abbreviation": "ADV",
+                  "type": "advanced",
+                  "value": 0.0,
+                  "displayValue": "0"
+                },
+                {
+                  "name": "deductions",
+                  "displayName": "Point Deductions",
+                  "shortDisplayName": "Deductions",
+                  "description": "Point Deductions",
+                  "abbreviation": "PD",
+                  "type": "deductions",
+                  "value": 0.0,
+                  "displayValue": ""
+                },
+                {
+                  "name": "ppg",
+                  "displayName": "Points Per Game",
+                  "shortDisplayName": "PPG",
+                  "description": "Points Per Game",
+                  "abbreviation": "PPG",
+                  "type": "ppg",
+                  "value": 0.0,
+                  "displayValue": "0"
+                },
+                {
+                  "name": "rank",
+                  "displayName": "Rank",
+                  "shortDisplayName": "Rank",
+                  "description": "Rank",
+                  "abbreviation": "R",
+                  "type": "rank",
+                  "value": 14.0,
+                  "displayValue": "14"
+                },
+                {
+                  "name": "rankChange",
+                  "displayName": "Rank Change",
+                  "shortDisplayName": "Rank Change",
+                  "description": "Rank Change",
+                  "abbreviation": "RC",
+                  "type": "rankchange",
+                  "value": 0.0,
+                  "displayValue": "0"
+                },
+                {
+                  "id": "0",
+                  "name": "overall",
+                  "abbreviation": "Total",
+                  "displayName": "Overall",
+                  "shortDisplayName": "OVER",
+                  "description": "Overall Record",
+                  "type": "total",
+                  "summary": "4-6-6",
+                  "displayValue": "4-6-6"
                 }
               ]
             },
@@ -2608,8 +2792,8 @@
                   "description": "Rank",
                   "abbreviation": "R",
                   "type": "rank",
-                  "value": 14.0,
-                  "displayValue": "14"
+                  "value": 15.0,
+                  "displayValue": "15"
                 },
                 {
                   "name": "rankChange",
@@ -2636,17 +2820,17 @@
             },
             {
               "team": {
-                "id": "393",
-                "uid": "s:600~t:393",
-                "location": "Nottingham Forest",
-                "name": "Nottingham Forest",
-                "abbreviation": "NFO",
-                "displayName": "Nottingham Forest",
-                "shortDisplayName": "Nottm Forest",
+                "id": "366",
+                "uid": "s:600~t:366",
+                "location": "Sunderland",
+                "name": "Sunderland",
+                "abbreviation": "SUN",
+                "displayName": "Sunderland",
+                "shortDisplayName": "Sunderland",
                 "isActive": true,
                 "logos": [
                   {
-                    "href": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png",
+                    "href": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png",
                     "width": 500,
                     "height": 500,
                     "alt": "",
@@ -2654,7 +2838,7 @@
                       "full",
                       "default"
                     ],
-                    "lastUpdated": "2024-01-04T17:49Z"
+                    "lastUpdated": "2019-05-08T16:07Z"
                   }
                 ],
                 "links": [
@@ -2665,7 +2849,7 @@
                       "desktop",
                       "team"
                     ],
-                    "href": "https://www.espn.com/soccer/club/_/id/393/nottingham-forest",
+                    "href": "https://www.espn.com/soccer/club/_/id/366/sunderland",
                     "text": "Clubhouse",
                     "shortText": "Clubhouse",
                     "isExternal": false,
@@ -2682,8 +2866,8 @@
                   "description": "Number of Games Played",
                   "abbreviation": "GP",
                   "type": "gamesplayed",
-                  "value": 15.0,
-                  "displayValue": "15"
+                  "value": 16.0,
+                  "displayValue": "16"
                 },
                 {
                   "name": "losses",
@@ -2692,8 +2876,8 @@
                   "description": "Losses",
                   "abbreviation": "L",
                   "type": "losses",
-                  "value": 6.0,
-                  "displayValue": "6"
+                  "value": 8.0,
+                  "displayValue": "8"
                 },
                 {
                   "name": "pointDifferential",
@@ -2702,8 +2886,8 @@
                   "description": "Goal Difference",
                   "abbreviation": "GD",
                   "type": "pointdifferential",
-                  "value": -5.0,
-                  "displayValue": "-5"
+                  "value": -11.0,
+                  "displayValue": "-11"
                 },
                 {
                   "name": "points",
@@ -2712,8 +2896,8 @@
                   "description": "Points",
                   "abbreviation": "P",
                   "type": "points",
-                  "value": 15.0,
-                  "displayValue": "15"
+                  "value": 14.0,
+                  "displayValue": "14"
                 },
                 {
                   "name": "pointsAgainst",
@@ -2722,8 +2906,8 @@
                   "description": "Goals Against",
                   "abbreviation": "A",
                   "type": "pointsagainst",
-                  "value": 20.0,
-                  "displayValue": "20"
+                  "value": 25.0,
+                  "displayValue": "25"
                 },
                 {
                   "name": "pointsFor",
@@ -2732,8 +2916,8 @@
                   "description": "Goals For",
                   "abbreviation": "F",
                   "type": "pointsfor",
-                  "value": 15.0,
-                  "displayValue": "15"
+                  "value": 14.0,
+                  "displayValue": "14"
                 },
                 {
                   "name": "ties",
@@ -2742,8 +2926,8 @@
                   "description": "Draws",
                   "abbreviation": "D",
                   "type": "ties",
-                  "value": 6.0,
-                  "displayValue": "6"
+                  "value": 5.0,
+                  "displayValue": "5"
                 },
                 {
                   "name": "wins",
@@ -2792,8 +2976,8 @@
                   "description": "Rank",
                   "abbreviation": "R",
                   "type": "rank",
-                  "value": 15.0,
-                  "displayValue": "15"
+                  "value": 16.0,
+                  "displayValue": "16"
                 },
                 {
                   "name": "rankChange",
@@ -2813,8 +2997,8 @@
                   "shortDisplayName": "OVER",
                   "description": "Overall Record",
                   "type": "total",
-                  "summary": "3-6-6",
-                  "displayValue": "3-6-6"
+                  "summary": "3-5-8",
+                  "displayValue": "3-5-8"
                 }
               ]
             },
@@ -2976,8 +3160,8 @@
                   "description": "Rank",
                   "abbreviation": "R",
                   "type": "rank",
-                  "value": 16.0,
-                  "displayValue": "16"
+                  "value": 17.0,
+                  "displayValue": "17"
                 },
                 {
                   "name": "rankChange",
@@ -3004,17 +3188,17 @@
             },
             {
               "team": {
-                "id": "366",
-                "uid": "s:600~t:366",
-                "location": "Sunderland",
-                "name": "Sunderland",
-                "abbreviation": "SUN",
-                "displayName": "Sunderland",
-                "shortDisplayName": "Sunderland",
+                "id": "384",
+                "uid": "s:600~t:384",
+                "location": "Crystal Palace",
+                "name": "Crystal Palace",
+                "abbreviation": "CRY",
+                "displayName": "Crystal Palace",
+                "shortDisplayName": "C Palace",
                 "isActive": true,
                 "logos": [
                   {
-                    "href": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png",
+                    "href": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
                     "width": 500,
                     "height": 500,
                     "alt": "",
@@ -3033,7 +3217,7 @@
                       "desktop",
                       "team"
                     ],
-                    "href": "https://www.espn.com/soccer/club/_/id/366/sunderland",
+                    "href": "https://www.espn.com/soccer/club/_/id/384/crystal-palace",
                     "text": "Clubhouse",
                     "shortText": "Clubhouse",
                     "isExternal": false,
@@ -3041,6 +3225,11 @@
                   }
                 ],
                 "isNational": false
+              },
+              "note": {
+                "color": "#FF7F84",
+                "description": "Relegation",
+                "rank": 18
               },
               "stats": [
                 {
@@ -3050,8 +3239,8 @@
                   "description": "Number of Games Played",
                   "abbreviation": "GP",
                   "type": "gamesplayed",
-                  "value": 15.0,
-                  "displayValue": "15"
+                  "value": 16.0,
+                  "displayValue": "16"
                 },
                 {
                   "name": "losses",
@@ -3060,8 +3249,8 @@
                   "description": "Losses",
                   "abbreviation": "L",
                   "type": "losses",
-                  "value": 8.0,
-                  "displayValue": "8"
+                  "value": 10.0,
+                  "displayValue": "10"
                 },
                 {
                   "name": "pointDifferential",
@@ -3070,8 +3259,8 @@
                   "description": "Goal Difference",
                   "abbreviation": "GD",
                   "type": "pointdifferential",
-                  "value": -11.0,
-                  "displayValue": "-11"
+                  "value": -16.0,
+                  "displayValue": "-16"
                 },
                 {
                   "name": "points",
@@ -3080,8 +3269,8 @@
                   "description": "Points",
                   "abbreviation": "P",
                   "type": "points",
-                  "value": 13.0,
-                  "displayValue": "13"
+                  "value": 12.0,
+                  "displayValue": "12"
                 },
                 {
                   "name": "pointsAgainst",
@@ -3090,8 +3279,8 @@
                   "description": "Goals Against",
                   "abbreviation": "A",
                   "type": "pointsagainst",
-                  "value": 23.0,
-                  "displayValue": "23"
+                  "value": 38.0,
+                  "displayValue": "38"
                 },
                 {
                   "name": "pointsFor",
@@ -3100,8 +3289,8 @@
                   "description": "Goals For",
                   "abbreviation": "F",
                   "type": "pointsfor",
-                  "value": 12.0,
-                  "displayValue": "12"
+                  "value": 22.0,
+                  "displayValue": "22"
                 },
                 {
                   "name": "ties",
@@ -3110,8 +3299,8 @@
                   "description": "Draws",
                   "abbreviation": "D",
                   "type": "ties",
-                  "value": 4.0,
-                  "displayValue": "4"
+                  "value": 3.0,
+                  "displayValue": "3"
                 },
                 {
                   "name": "wins",
@@ -3160,8 +3349,8 @@
                   "description": "Rank",
                   "abbreviation": "R",
                   "type": "rank",
-                  "value": 17.0,
-                  "displayValue": "17"
+                  "value": 18.0,
+                  "displayValue": "18"
                 },
                 {
                   "name": "rankChange",
@@ -3181,8 +3370,8 @@
                   "shortDisplayName": "OVER",
                   "description": "Overall Record",
                   "type": "total",
-                  "summary": "3-4-8",
-                  "displayValue": "3-4-8"
+                  "summary": "3-3-10",
+                  "displayValue": "3-3-10"
                 }
               ]
             },
@@ -3229,7 +3418,7 @@
               "note": {
                 "color": "#FF7F84",
                 "description": "Relegation",
-                "rank": 18
+                "rank": 19
               },
               "stats": [
                 {
@@ -3239,8 +3428,8 @@
                   "description": "Number of Games Played",
                   "abbreviation": "GP",
                   "type": "gamesplayed",
-                  "value": 15.0,
-                  "displayValue": "15"
+                  "value": 16.0,
+                  "displayValue": "16"
                 },
                 {
                   "name": "losses",
@@ -3249,8 +3438,8 @@
                   "description": "Losses",
                   "abbreviation": "L",
                   "type": "losses",
-                  "value": 9.0,
-                  "displayValue": "9"
+                  "value": 10.0,
+                  "displayValue": "10"
                 },
                 {
                   "name": "pointDifferential",
@@ -3259,8 +3448,8 @@
                   "description": "Goal Difference",
                   "abbreviation": "GD",
                   "type": "pointdifferential",
-                  "value": -13.0,
-                  "displayValue": "-13"
+                  "value": -17.0,
+                  "displayValue": "-17"
                 },
                 {
                   "name": "points",
@@ -3279,8 +3468,8 @@
                   "description": "Goals Against",
                   "abbreviation": "A",
                   "type": "pointsagainst",
-                  "value": 31.0,
-                  "displayValue": "31"
+                  "value": 35.0,
+                  "displayValue": "35"
                 },
                 {
                   "name": "pointsFor",
@@ -3349,8 +3538,8 @@
                   "description": "Rank",
                   "abbreviation": "R",
                   "type": "rank",
-                  "value": 18.0,
-                  "displayValue": "18"
+                  "value": 19.0,
+                  "displayValue": "19"
                 },
                 {
                   "name": "rankChange",
@@ -3370,8 +3559,8 @@
                   "shortDisplayName": "OVER",
                   "description": "Overall Record",
                   "type": "total",
-                  "summary": "3-3-9",
-                  "displayValue": "3-3-9"
+                  "summary": "3-3-10",
+                  "displayValue": "3-3-10"
                 }
               ]
             },
@@ -3418,7 +3607,7 @@
               "note": {
                 "color": "#FF7F84",
                 "description": "Relegation",
-                "rank": 19
+                "rank": 20
               },
               "stats": [
                 {
@@ -3538,8 +3727,8 @@
                   "description": "Rank",
                   "abbreviation": "R",
                   "type": "rank",
-                  "value": 19.0,
-                  "displayValue": "19"
+                  "value": 20.0,
+                  "displayValue": "20"
                 },
                 {
                   "name": "rankChange",
@@ -3561,195 +3750,6 @@
                   "type": "total",
                   "summary": "2-5-8",
                   "displayValue": "2-5-8"
-                }
-              ]
-            },
-            {
-              "team": {
-                "id": "384",
-                "uid": "s:600~t:384",
-                "location": "Crystal Palace",
-                "name": "Crystal Palace",
-                "abbreviation": "CRY",
-                "displayName": "Crystal Palace",
-                "shortDisplayName": "C Palace",
-                "isActive": true,
-                "logos": [
-                  {
-                    "href": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
-                    "width": 500,
-                    "height": 500,
-                    "alt": "",
-                    "rel": [
-                      "full",
-                      "default"
-                    ],
-                    "lastUpdated": "2019-05-08T16:07Z"
-                  }
-                ],
-                "links": [
-                  {
-                    "language": "en-US",
-                    "rel": [
-                      "clubhouse",
-                      "desktop",
-                      "team"
-                    ],
-                    "href": "https://www.espn.com/soccer/club/_/id/384/crystal-palace",
-                    "text": "Clubhouse",
-                    "shortText": "Clubhouse",
-                    "isExternal": false,
-                    "isPremium": false
-                  }
-                ],
-                "isNational": false
-              },
-              "note": {
-                "color": "#FF7F84",
-                "description": "Relegation",
-                "rank": 20
-              },
-              "stats": [
-                {
-                  "name": "gamesPlayed",
-                  "displayName": "Games Played",
-                  "shortDisplayName": "GP",
-                  "description": "Number of Games Played",
-                  "abbreviation": "GP",
-                  "type": "gamesplayed",
-                  "value": 15.0,
-                  "displayValue": "15"
-                },
-                {
-                  "name": "losses",
-                  "displayName": "Losses",
-                  "shortDisplayName": "L",
-                  "description": "Losses",
-                  "abbreviation": "L",
-                  "type": "losses",
-                  "value": 10.0,
-                  "displayValue": "10"
-                },
-                {
-                  "name": "pointDifferential",
-                  "displayName": "Goal Difference",
-                  "shortDisplayName": "GD",
-                  "description": "Goal Difference",
-                  "abbreviation": "GD",
-                  "type": "pointdifferential",
-                  "value": -16.0,
-                  "displayValue": "-16"
-                },
-                {
-                  "name": "points",
-                  "displayName": "Points",
-                  "shortDisplayName": "P",
-                  "description": "Points",
-                  "abbreviation": "P",
-                  "type": "points",
-                  "value": 11.0,
-                  "displayValue": "11"
-                },
-                {
-                  "name": "pointsAgainst",
-                  "displayName": "Goals Against",
-                  "shortDisplayName": "A",
-                  "description": "Goals Against",
-                  "abbreviation": "A",
-                  "type": "pointsagainst",
-                  "value": 36.0,
-                  "displayValue": "36"
-                },
-                {
-                  "name": "pointsFor",
-                  "displayName": "Goals For",
-                  "shortDisplayName": "F",
-                  "description": "Goals For",
-                  "abbreviation": "F",
-                  "type": "pointsfor",
-                  "value": 20.0,
-                  "displayValue": "20"
-                },
-                {
-                  "name": "ties",
-                  "displayName": "Draws",
-                  "shortDisplayName": "D",
-                  "description": "Draws",
-                  "abbreviation": "D",
-                  "type": "ties",
-                  "value": 2.0,
-                  "displayValue": "2"
-                },
-                {
-                  "name": "wins",
-                  "displayName": "Wins",
-                  "shortDisplayName": "W",
-                  "description": "Wins",
-                  "abbreviation": "W",
-                  "type": "wins",
-                  "value": 3.0,
-                  "displayValue": "3"
-                },
-                {
-                  "name": "advanced",
-                  "displayName": "Advanced",
-                  "shortDisplayName": "ADV",
-                  "description": "Advanced",
-                  "abbreviation": "ADV",
-                  "type": "advanced",
-                  "value": 0.0,
-                  "displayValue": "0"
-                },
-                {
-                  "name": "deductions",
-                  "displayName": "Point Deductions",
-                  "shortDisplayName": "Deductions",
-                  "description": "Point Deductions",
-                  "abbreviation": "PD",
-                  "type": "deductions",
-                  "value": 0.0,
-                  "displayValue": ""
-                },
-                {
-                  "name": "ppg",
-                  "displayName": "Points Per Game",
-                  "shortDisplayName": "PPG",
-                  "description": "Points Per Game",
-                  "abbreviation": "PPG",
-                  "type": "ppg",
-                  "value": 0.0,
-                  "displayValue": "0"
-                },
-                {
-                  "name": "rank",
-                  "displayName": "Rank",
-                  "shortDisplayName": "Rank",
-                  "description": "Rank",
-                  "abbreviation": "R",
-                  "type": "rank",
-                  "value": 20.0,
-                  "displayValue": "20"
-                },
-                {
-                  "name": "rankChange",
-                  "displayName": "Rank Change",
-                  "shortDisplayName": "Rank Change",
-                  "description": "Rank Change",
-                  "abbreviation": "RC",
-                  "type": "rankchange",
-                  "value": 0.0,
-                  "displayValue": "0"
-                },
-                {
-                  "id": "0",
-                  "name": "overall",
-                  "abbreviation": "Total",
-                  "displayName": "Overall",
-                  "shortDisplayName": "OVER",
-                  "description": "Overall Record",
-                  "type": "total",
-                  "summary": "3-2-10",
-                  "displayValue": "3-2-10"
                 }
               ]
             }
