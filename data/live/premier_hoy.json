@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-20 14:25:19",
+  "actualizado": "2026-12-20 15:07:12",
   "partidos": [
     {
       "id": "401878739",
@@ -62,19 +62,19 @@
       "id": "401879204",
       "fecha": "2026-12-20T16:30Z",
       "jornada": 0,
-      "estado": "STATUS_HALFTIME",
-      "detalle_estado": "HT",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "77'",
       "local": {
         "nombre": "Arsenal",
         "abreviatura": "ARS",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
-        "goles": "2"
+        "goles": "3"
       },
       "visitante": {
         "nombre": "Manchester United",
         "abreviatura": "MAN",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
-        "goles": "1"
+        "goles": "2"
       }
     }
   ]
