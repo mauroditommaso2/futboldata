@@ -84850,19 +84850,19 @@
       "id": "401879204",
       "fecha": "2026-12-20T16:30Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Arsenal",
         "abreviatura": "ARS",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
-        "goles": "0"
+        "goles": "2"
       },
       "visitante": {
         "nombre": "Manchester United",
         "abreviatura": "MAN",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
-        "goles": "0"
+        "goles": "1"
       }
     },
     "401879202": {
@@ -89065,5 +89065,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-20 13:20:41"
+  "ultima_actualizacion": "2026-12-20 14:25:19"
 }
