@@ -85420,8 +85420,8 @@
       "id": "401879202",
       "fecha": "2026-12-21T20:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "30'",
+      "estado": "STATUS_IN_PROGRESS",
+      "detalle_estado": "57'",
       "local": {
         "nombre": "Chelsea",
         "abreviatura": "CHE",
@@ -85432,7 +85432,7 @@
         "nombre": "Aston Villa",
         "abreviatura": "AVL",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
-        "goles": "1"
+        "goles": "2"
       }
     },
     "401878737": {
@@ -89616,5 +89616,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-21 17:29:37"
+  "ultima_actualizacion": "2026-12-21 18:15:32"
 }
