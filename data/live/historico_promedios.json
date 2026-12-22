@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-22 16:41:46",
+  "actualizado": "2026-12-22 17:33:47",
   "anio_base": 2026,
   "temporadas": {
     "2024": [
@@ -5200,6 +5200,95 @@
         },
         "seasons": [
           {
+            "year": 2027,
+            "startDate": "2027-01-01T05:00Z",
+            "endDate": "2027-12-31T05:00Z",
+            "displayName": "2027 Argentine Liga Profesional de Fútbol",
+            "types": [
+              {
+                "id": "1",
+                "name": "Torneo Apertura",
+                "abbreviation": "2027 Argentine LPF Apertura",
+                "startDate": "2027-01-01T05:00Z",
+                "endDate": "2027-05-11T03:59Z",
+                "hasStandings": true
+              },
+              {
+                "id": "2",
+                "name": "Apertura - Round of 16",
+                "abbreviation": "2027 Argentine LPF Apertura Playoffs",
+                "startDate": "2027-05-07T04:00Z",
+                "endDate": "2027-05-12T03:59Z",
+                "hasStandings": false
+              },
+              {
+                "id": "3",
+                "name": "Apertura - Quarterfinals",
+                "abbreviation": "Apertura - Quarterfinals",
+                "startDate": "2027-05-12T04:00Z",
+                "endDate": "2027-05-25T03:59Z",
+                "hasStandings": false
+              },
+              {
+                "id": "4",
+                "name": "Apertura - Semifinals",
+                "abbreviation": "Apertura - Semifinals",
+                "startDate": "2027-05-12T04:00Z",
+                "endDate": "2027-05-25T03:59Z",
+                "hasStandings": false
+              },
+              {
+                "id": "5",
+                "name": "Apertura - Final",
+                "abbreviation": "Apertura - Final",
+                "startDate": "2027-05-12T04:00Z",
+                "endDate": "2027-07-01T03:59Z",
+                "hasStandings": false
+              },
+              {
+                "id": "6",
+                "name": "Torneo Clausura",
+                "abbreviation": "2027 Argentine LPF Clausura",
+                "startDate": "2027-07-01T04:00Z",
+                "endDate": "2027-11-09T04:59Z",
+                "hasStandings": true
+              },
+              {
+                "id": "7",
+                "name": "Clausura - Round of 16",
+                "abbreviation": "2027 Argentine LPF Clausura Playoffs",
+                "startDate": "2027-11-09T05:00Z",
+                "endDate": "2027-11-24T04:59Z",
+                "hasStandings": false
+              },
+              {
+                "id": "8",
+                "name": "Clausura - Quarterfinals",
+                "abbreviation": "Clausura - Quarterfinals",
+                "startDate": "2027-11-24T05:00Z",
+                "endDate": "2027-12-02T04:59Z",
+                "hasStandings": false
+              },
+              {
+                "id": "9",
+                "name": "Clausura - Semifinals",
+                "abbreviation": "Clausura - Semifinals",
+                "startDate": "2027-12-02T05:00Z",
+                "endDate": "2027-12-11T04:59Z",
+                "hasStandings": false
+              },
+              {
+                "id": "10",
+                "name": "Clausura - Final",
+                "abbreviation": "Clausura - Final",
+                "startDate": "2027-12-11T05:00Z",
+                "endDate": "2028-01-01T04:59Z",
+                "hasStandings": false
+              }
+            ],
+            "seasonYears": "2027"
+          },
+          {
             "year": 2026,
             "startDate": "2026-01-01T05:00Z",
             "endDate": "2026-12-31T05:00Z",
@@ -6174,31 +6263,6 @@
               }
             ],
             "seasonYears": "2003-04"
-          },
-          {
-            "year": 2002,
-            "startDate": "2002-07-01T04:00Z",
-            "endDate": "2003-07-01T03:59Z",
-            "displayName": "2002/03 Primera División de Argentina",
-            "types": [
-              {
-                "id": "1",
-                "name": "Torneo Apertura 2002",
-                "abbreviation": "Apertura 2002",
-                "startDate": "2002-07-01T04:00Z",
-                "endDate": "2003-01-01T04:59Z",
-                "hasStandings": true
-              },
-              {
-                "id": "2",
-                "name": "Torneo Clausura 2003",
-                "abbreviation": "Clausura 2003",
-                "startDate": "2003-01-01T05:00Z",
-                "endDate": "2003-07-01T03:59Z",
-                "hasStandings": true
-              }
-            ],
-            "seasonYears": "2002-03"
           }
         ]
       },
