@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-23 13:39:09",
+  "actualizado": "2026-12-23 14:37:15",
   "anio": 2026,
   "clausura": {
     "uid": "s:600~l:745",
@@ -5605,8 +5605,8 @@
             "id": "1",
             "name": "Torneo Apertura",
             "abbreviation": "2027 Argentine LPF Apertura",
-            "startDate": "2027-07-01T04:00Z",
-            "endDate": "2027-11-09T04:59Z",
+            "startDate": "2027-01-01T05:00Z",
+            "endDate": "2027-05-11T03:59Z",
             "hasStandings": true
           },
           {
@@ -12266,8 +12266,8 @@
             "id": "1",
             "name": "Torneo Apertura",
             "abbreviation": "2027 Argentine LPF Apertura",
-            "startDate": "2027-07-01T04:00Z",
-            "endDate": "2027-11-09T04:59Z",
+            "startDate": "2027-01-01T05:00Z",
+            "endDate": "2027-05-11T03:59Z",
             "hasStandings": true
           },
           {
@@ -30594,8 +30594,8 @@
                 "id": "1",
                 "name": "Torneo Apertura",
                 "abbreviation": "2027 Argentine LPF Apertura",
-                "startDate": "2027-07-01T04:00Z",
-                "endDate": "2027-11-09T04:59Z",
+                "startDate": "2027-01-01T05:00Z",
+                "endDate": "2027-05-11T03:59Z",
                 "hasStandings": true
               },
               {
@@ -37255,8 +37255,8 @@
                 "id": "1",
                 "name": "Torneo Apertura",
                 "abbreviation": "2027 Argentine LPF Apertura",
-                "startDate": "2027-07-01T04:00Z",
-                "endDate": "2027-11-09T04:59Z",
+                "startDate": "2027-01-01T05:00Z",
+                "endDate": "2027-05-11T03:59Z",
                 "hasStandings": true
               },
               {
