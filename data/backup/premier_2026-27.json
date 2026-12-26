@@ -85973,8 +85973,8 @@
       "id": "401878737",
       "fecha": "2026-12-26T12:30Z",
       "jornada": 0,
-      "estado": "STATUS_HALFTIME",
-      "detalle_estado": "HT",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "74'",
       "local": {
         "nombre": "Aston Villa",
         "abreviatura": "AVL",
@@ -90150,5 +90150,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-26 10:18:54"
+  "ultima_actualizacion": "2026-12-26 11:01:57"
 }
