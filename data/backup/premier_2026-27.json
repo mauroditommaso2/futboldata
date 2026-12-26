@@ -89342,19 +89342,19 @@
       "id": "401878732",
       "fecha": "2026-12-26T20:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "28'",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Newcastle United",
         "abreviatura": "NEW",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Manchester City",
         "abreviatura": "MNC",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
-        "goles": "1"
+        "goles": "2"
       }
     },
     "401878736": {
@@ -93405,5 +93405,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-26 17:27:53"
+  "ultima_actualizacion": "2026-12-26 18:01:05"
 }
