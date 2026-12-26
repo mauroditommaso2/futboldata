@@ -89342,8 +89342,8 @@
       "id": "401878732",
       "fecha": "2026-12-26T20:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "28'",
       "local": {
         "nombre": "Newcastle United",
         "abreviatura": "NEW",
@@ -89354,7 +89354,7 @@
         "nombre": "Manchester City",
         "abreviatura": "MNC",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
-        "goles": "0"
+        "goles": "1"
       }
     },
     "401878736": {
@@ -93405,5 +93405,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-26 16:57:37"
+  "ultima_actualizacion": "2026-12-26 17:27:53"
 }
