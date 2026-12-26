@@ -89342,8 +89342,8 @@
       "id": "401878732",
       "fecha": "2026-12-26T20:00Z",
       "jornada": 0,
-      "estado": "STATUS_HALFTIME",
-      "detalle_estado": "HT",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "90'+9'",
       "local": {
         "nombre": "Newcastle United",
         "abreviatura": "NEW",
@@ -93405,5 +93405,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-26 18:01:05"
+  "ultima_actualizacion": "2026-12-26 18:58:32"
 }
