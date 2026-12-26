@@ -86526,8 +86526,8 @@
       "id": "401879197",
       "fecha": "2026-12-26T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "30'",
       "local": {
         "nombre": "Everton",
         "abreviatura": "EVE",
@@ -86545,8 +86545,8 @@
       "id": "401878734",
       "fecha": "2026-12-26T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "30'",
       "local": {
         "nombre": "Fulham",
         "abreviatura": "FUL",
@@ -86557,15 +86557,15 @@
         "nombre": "Brighton & Hove Albion",
         "abreviatura": "BHA",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
-        "goles": "0"
+        "goles": "1"
       }
     },
     "401879196": {
       "id": "401879196",
       "fecha": "2026-12-26T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "31'",
       "local": {
         "nombre": "Ipswich Town",
         "abreviatura": "IPS",
@@ -86583,13 +86583,13 @@
       "id": "401878731",
       "fecha": "2026-12-26T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "30'",
       "local": {
         "nombre": "Tottenham Hotspur",
         "abreviatura": "TOT",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "AFC Bournemouth",
@@ -90684,5 +90684,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-26 11:58:46"
+  "ultima_actualizacion": "2026-12-26 12:30:22"
 }
