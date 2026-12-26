@@ -1,17 +1,17 @@
 {
-  "actualizado": "2026-12-26 09:00:24",
+  "actualizado": "2026-12-26 10:18:54",
   "partidos": [
     {
       "id": "401878737",
       "fecha": "2026-12-26T12:30Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Aston Villa",
         "abreviatura": "AVL",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
-        "goles": "0"
+        "goles": "2"
       },
       "visitante": {
         "nombre": "Leeds United",
