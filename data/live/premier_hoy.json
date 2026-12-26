@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-26 12:30:22",
+  "actualizado": "2026-12-26 13:26:43",
   "partidos": [
     {
       "id": "401878737",
@@ -24,8 +24,8 @@
       "id": "401879197",
       "fecha": "2026-12-26T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "30'",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "67'",
       "local": {
         "nombre": "Everton",
         "abreviatura": "EVE",
@@ -36,15 +36,15 @@
         "nombre": "Sunderland",
         "abreviatura": "SUN",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png",
-        "goles": "0"
+        "goles": "1"
       }
     },
     {
       "id": "401878734",
       "fecha": "2026-12-26T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "30'",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "68'",
       "local": {
         "nombre": "Fulham",
         "abreviatura": "FUL",
@@ -55,15 +55,15 @@
         "nombre": "Brighton & Hove Albion",
         "abreviatura": "BHA",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
-        "goles": "1"
+        "goles": "3"
       }
     },
     {
       "id": "401879196",
       "fecha": "2026-12-26T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "31'",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "68'",
       "local": {
         "nombre": "Ipswich Town",
         "abreviatura": "IPS",
@@ -81,8 +81,8 @@
       "id": "401878731",
       "fecha": "2026-12-26T15:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "30'",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "69'",
       "local": {
         "nombre": "Tottenham Hotspur",
         "abreviatura": "TOT",
