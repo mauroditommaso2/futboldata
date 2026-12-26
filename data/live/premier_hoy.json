@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-26 14:56:22",
+  "actualizado": "2026-12-26 15:30:01",
   "partidos": [
     {
       "id": "401878737",
@@ -100,8 +100,8 @@
       "id": "401878733",
       "fecha": "2026-12-26T17:30Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "26'",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Hull City",
         "abreviatura": "HUL",
@@ -112,7 +112,7 @@
         "nombre": "Liverpool",
         "abreviatura": "LIV",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
-        "goles": "0"
+        "goles": "1"
       }
     },
     {
