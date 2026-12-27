@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-27 16:30:07",
+  "actualizado": "2026-12-27 17:02:49",
   "partidos": [
     {
       "id": "401878736",
@@ -43,8 +43,8 @@
       "id": "401878735",
       "fecha": "2026-12-27T19:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "30'",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Crystal Palace",
         "abreviatura": "CRY",
