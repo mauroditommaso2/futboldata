@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-27 14:03:28",
+  "actualizado": "2026-12-27 14:56:50",
   "partidos": [
     {
       "id": "401878736",
@@ -24,13 +24,13 @@
       "id": "401879195",
       "fecha": "2026-12-27T16:30Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "33'",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "69'",
       "local": {
         "nombre": "Manchester United",
         "abreviatura": "MAN",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
-        "goles": "0"
+        "goles": "2"
       },
       "visitante": {
         "nombre": "Nottingham Forest",
