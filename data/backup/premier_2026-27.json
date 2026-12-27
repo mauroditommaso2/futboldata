@@ -91035,8 +91035,8 @@
       "id": "401878735",
       "fecha": "2026-12-27T19:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "30'",
       "local": {
         "nombre": "Crystal Palace",
         "abreviatura": "CRY",
@@ -95041,5 +95041,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-27 15:31:28"
+  "ultima_actualizacion": "2026-12-27 16:30:07"
 }
