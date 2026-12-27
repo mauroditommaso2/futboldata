@@ -90465,8 +90465,8 @@
       "id": "401879195",
       "fecha": "2026-12-27T16:30Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "33'",
       "local": {
         "nombre": "Manchester United",
         "abreviatura": "MAN",
@@ -94490,5 +94490,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-27 13:28:03"
+  "ultima_actualizacion": "2026-12-27 14:03:28"
 }
