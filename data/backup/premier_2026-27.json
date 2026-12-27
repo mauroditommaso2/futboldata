@@ -89895,8 +89895,8 @@
       "id": "401878736",
       "fecha": "2026-12-27T14:00Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "27'",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Coventry City",
         "abreviatura": "COV",
@@ -93939,5 +93939,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-27 11:26:50"
+  "ultima_actualizacion": "2026-12-27 11:59:42"
 }
