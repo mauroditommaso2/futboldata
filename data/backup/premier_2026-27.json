@@ -89895,8 +89895,8 @@
       "id": "401878736",
       "fecha": "2026-12-27T14:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "27'",
       "local": {
         "nombre": "Coventry City",
         "abreviatura": "COV",
@@ -89907,7 +89907,7 @@
         "nombre": "Chelsea",
         "abreviatura": "CHE",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
-        "goles": "0"
+        "goles": "1"
       }
     },
     "401879195": {
@@ -93939,5 +93939,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-27 10:39:59"
+  "ultima_actualizacion": "2026-12-27 11:26:50"
 }
