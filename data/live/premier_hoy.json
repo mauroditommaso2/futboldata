@@ -1,12 +1,12 @@
 {
-  "actualizado": "2026-12-29 15:40:00",
+  "actualizado": "2026-12-29 16:42:24",
   "partidos": [
     {
       "id": "401879190",
       "fecha": "2026-12-29T19:30Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "11'",
       "local": {
         "nombre": "Hull City",
         "abreviatura": "HUL",
@@ -17,20 +17,20 @@
         "nombre": "Leeds United",
         "abreviatura": "LEE",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png",
-        "goles": "0"
+        "goles": "1"
       }
     },
     {
       "id": "401879186",
       "fecha": "2026-12-29T19:30Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "13'",
       "local": {
         "nombre": "Tottenham Hotspur",
         "abreviatura": "TOT",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Brighton & Hove Albion",
