@@ -93298,27 +93298,27 @@
       "id": "401878730",
       "fecha": "2026-12-30T19:30Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "12'",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Coventry City",
         "abreviatura": "COV",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Brentford",
         "abreviatura": "BRE",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png",
-        "goles": "1"
+        "goles": "2"
       }
     },
     "401879193": {
       "id": "401879193",
       "fecha": "2026-12-30T19:30Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "13'",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Crystal Palace",
         "abreviatura": "CRY",
@@ -93336,27 +93336,27 @@
       "id": "401879191",
       "fecha": "2026-12-30T19:30Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "12'",
+      "estado": "STATUS_IN_PROGRESS",
+      "detalle_estado": "47'",
       "local": {
         "nombre": "Fulham",
         "abreviatura": "FUL",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Arsenal",
         "abreviatura": "ARS",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
-        "goles": "0"
+        "goles": "2"
       }
     },
     "401879188": {
       "id": "401879188",
       "fecha": "2026-12-30T19:30Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "13'",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "46'",
       "local": {
         "nombre": "Manchester United",
         "abreviatura": "MAN",
@@ -93374,13 +93374,13 @@
       "id": "401879187",
       "fecha": "2026-12-30T19:30Z",
       "jornada": 0,
-      "estado": "STATUS_FIRST_HALF",
-      "detalle_estado": "12'",
+      "estado": "STATUS_SECOND_HALF",
+      "detalle_estado": "46'",
       "local": {
         "nombre": "Newcastle United",
         "abreviatura": "NEW",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
-        "goles": "1"
+        "goles": "2"
       },
       "visitante": {
         "nombre": "Nottingham Forest",
@@ -93393,8 +93393,8 @@
       "id": "401879194",
       "fecha": "2026-12-30T20:15Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "19'",
       "local": {
         "nombre": "Aston Villa",
         "abreviatura": "AVL",
@@ -93412,8 +93412,8 @@
       "id": "401879189",
       "fecha": "2026-12-30T20:15Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "20'",
       "local": {
         "nombre": "Ipswich Town",
         "abreviatura": "IPS",
@@ -97228,5 +97228,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-30 16:42:35"
+  "ultima_actualizacion": "2026-12-30 17:35:04"
 }
