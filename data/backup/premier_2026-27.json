@@ -93298,8 +93298,8 @@
       "id": "401878730",
       "fecha": "2026-12-30T19:30Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "12'",
       "local": {
         "nombre": "Coventry City",
         "abreviatura": "COV",
@@ -93310,15 +93310,15 @@
         "nombre": "Brentford",
         "abreviatura": "BRE",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png",
-        "goles": "0"
+        "goles": "1"
       }
     },
     "401879193": {
       "id": "401879193",
       "fecha": "2026-12-30T19:30Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "13'",
       "local": {
         "nombre": "Crystal Palace",
         "abreviatura": "CRY",
@@ -93336,8 +93336,8 @@
       "id": "401879191",
       "fecha": "2026-12-30T19:30Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "12'",
       "local": {
         "nombre": "Fulham",
         "abreviatura": "FUL",
@@ -93355,13 +93355,13 @@
       "id": "401879188",
       "fecha": "2026-12-30T19:30Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "13'",
       "local": {
         "nombre": "Manchester United",
         "abreviatura": "MAN",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Sunderland",
@@ -93374,13 +93374,13 @@
       "id": "401879187",
       "fecha": "2026-12-30T19:30Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_FIRST_HALF",
+      "detalle_estado": "12'",
       "local": {
         "nombre": "Newcastle United",
         "abreviatura": "NEW",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
-        "goles": "0"
+        "goles": "1"
       },
       "visitante": {
         "nombre": "Nottingham Forest",
@@ -97228,5 +97228,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2026-12-30 15:38:40"
+  "ultima_actualizacion": "2026-12-30 16:42:35"
 }
