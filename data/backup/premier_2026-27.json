@@ -97271,13 +97271,13 @@
       "id": "401879182",
       "fecha": "2027-01-01T20:00Z",
       "jornada": 0,
-      "estado": "STATUS_SCHEDULED",
-      "detalle_estado": "Scheduled",
+      "estado": "STATUS_HALFTIME",
+      "detalle_estado": "HT",
       "local": {
         "nombre": "Leeds United",
         "abreviatura": "LEE",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png",
-        "goles": "0"
+        "goles": "3"
       },
       "visitante": {
         "nombre": "Everton",
@@ -101068,5 +101068,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2027-01-01 10:25:00"
+  "ultima_actualizacion": "2027-01-01 17:58:13"
 }
