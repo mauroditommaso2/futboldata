@@ -1,27 +1,349 @@
 {
-  "actualizado": "2027-01-01 01:51:06",
+  "actualizado": "2027-01-01 10:24:38",
   "anio": 2027,
   "partidos": [
     {
-      "id": "401938808",
-      "fecha": "2026-12-12T22:00Z",
-      "fase": "clausura",
+      "id": "401949766",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
       "competicion_nombre": "",
-      "season_type": 13896,
-      "torneo": "clausura---final",
-      "estadio": "Estadio Único Diego Armando Maradona",
-      "estado": "STATUS_FINAL_PEN",
-      "detalle_estado": "FT-Pens",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Diego Armando Maradona",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
       "local": {
+        "nombre": "Argentinos Juniors",
+        "abreviatura": "ARGJ",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/3.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Gimnasia (Mendoza)",
+        "abreviatura": "GMZ",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/11972.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401949782",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Alfredo Terrera",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Central Córdoba (Santiago del Estero)",
+        "abreviatura": "CTR",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/11989.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Defensa y Justicia",
+        "abreviatura": "DYJ",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/8950.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401950048",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Coliseo del Golfo",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Deportivo Madryn",
+        "abreviatura": "DMA",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/18260.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Independiente",
+        "abreviatura": "IND",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/11.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401949750",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Guillermo Laza",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Deportivo Riestra",
+        "abreviatura": "RIE",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/17702.png",
+        "goles": "0"
+      },
+      "visitante": {
         "nombre": "Rosario Central",
         "abreviatura": "ROS",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png",
         "goles": "0"
+      }
+    },
+    {
+      "id": "401949773",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Estadio Jorge Luis Hirschi",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Estudiantes de La Plata",
+        "abreviatura": "EST",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/8.png",
+        "goles": "0"
       },
       "visitante": {
+        "nombre": "Boca Juniors",
+        "abreviatura": "CABJ",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/5.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401949756",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Estadio Tomás Adolfo Ducó",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Huracán",
+        "abreviatura": "HUR",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Banfield",
+        "abreviatura": "BAN",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/235.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401949768",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Bautista Gargantini",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Independiente Rivadavia",
+        "abreviatura": "RIV",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/9744.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Platense",
+        "abreviatura": "PLA",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/7764.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401949753",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Ciudad de Lanús",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Lanús",
+        "abreviatura": "LAN",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/12.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "San Lorenzo",
+        "abreviatura": "SLO",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/18.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401949774",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Marcelo Bielsa",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Newell's Old Boys",
+        "abreviatura": "NOB",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/14.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Barracas Central",
+        "abreviatura": "BAR",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10060.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401949767",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Presidente Perón (Cilindro de Avellaneda)",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Racing Club",
+        "abreviatura": "RAC",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/15.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Godoy Cruz Antonio Tomba",
+        "abreviatura": "GCM",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/6756.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401949769",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Estadio Más Monumental",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
         "nombre": "River Plate",
         "abreviatura": "RIV",
         "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/16.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Gimnasia La Plata",
+        "abreviatura": "GLP",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/9.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401949787",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Eva Perón",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Sarmiento (Junín)",
+        "abreviatura": "SARM",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10158.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Atlético Tucumán",
+        "abreviatura": "CAT",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/9785.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401949755",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Mario Alberto Kempes",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Talleres (Córdoba)",
+        "abreviatura": "TALL",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/19.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Instituto (Córdoba)",
+        "abreviatura": "IACC",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/2975.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401949771",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "Monumental de Victoria (José Dellagiovanna)",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Tigre",
+        "abreviatura": "TIG",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/7767.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Vélez Sarsfield",
+        "abreviatura": "VEL",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/21.png",
+        "goles": "0"
+      }
+    },
+    {
+      "id": "401949752",
+      "fecha": "2027-01-24T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "",
+      "season_type": 14799,
+      "torneo": "torneo-apertura",
+      "estadio": "15 de Abril",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Unión (Santa Fe)",
+        "abreviatura": "USF",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/20.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Belgrano (Córdoba)",
+        "abreviatura": "BEL",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/4.png",
         "goles": "0"
       }
     }
