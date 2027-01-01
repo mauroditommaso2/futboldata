@@ -1,0 +1,741 @@
+{
+  "partidos": {
+    "401950247": {
+      "id": "401950247",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Aldosivi",
+        "abreviatura": "ALDO",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/9739.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Almirante Brown",
+        "abreviatura": "ALM",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/9740.png",
+        "goles": "0"
+      }
+    },
+    "401950250": {
+      "id": "401950250",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Argentinos Juniors",
+        "abreviatura": "ARGJ",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/3.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Sportivo Italiano",
+        "abreviatura": "CLU",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/17703.png",
+        "goles": "0"
+      }
+    },
+    "401950242": {
+      "id": "401950242",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Atlético Tucumán",
+        "abreviatura": "CAT",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/9785.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Ciudad de Bolívar",
+        "abreviatura": "CDB",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/21799.png",
+        "goles": "0"
+      }
+    },
+    "401950233": {
+      "id": "401950233",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Banfield",
+        "abreviatura": "BAN",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/235.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Talleres de Remedios",
+        "abreviatura": "REM",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10161.png",
+        "goles": "0"
+      }
+    },
+    "401950234": {
+      "id": "401950234",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Barracas Central",
+        "abreviatura": "BAR",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10060.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Atlanta",
+        "abreviatura": "ATL",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10146.png",
+        "goles": "0"
+      }
+    },
+    "401950254": {
+      "id": "401950254",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Belgrano (Córdoba)",
+        "abreviatura": "BEL",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/4.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Sacachispas",
+        "abreviatura": "SAC",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10051.png",
+        "goles": "0"
+      }
+    },
+    "401950245": {
+      "id": "401950245",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Boca Juniors",
+        "abreviatura": "CABJ",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/5.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Sportivo Atenas",
+        "abreviatura": "ATN",
+        "escudo": "",
+        "goles": "0"
+      }
+    },
+    "401950238": {
+      "id": "401950238",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Central Córdoba (Santiago del Estero)",
+        "abreviatura": "CTR",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/11989.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Camioneros",
+        "abreviatura": "CAM",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/18662.png",
+        "goles": "0"
+      }
+    },
+    "401950235": {
+      "id": "401950235",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Defensa y Justicia",
+        "abreviatura": "DYJ",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/8950.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Colón (Santa Fe)",
+        "abreviatura": "COL",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/7.png",
+        "goles": "0"
+      }
+    },
+    "401950222": {
+      "id": "401950222",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Deportivo Madryn",
+        "abreviatura": "DMA",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/18260.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Gimnasia y Tiro (Salta)",
+        "abreviatura": "GYT",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10743.png",
+        "goles": "0"
+      }
+    },
+    "401950255": {
+      "id": "401950255",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Deportivo Riestra",
+        "abreviatura": "RIE",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/17702.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Gimnasia y Esgrima (Jujuy)",
+        "abreviatura": "GEJ",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/5263.png",
+        "goles": "0"
+      }
+    },
+    "401950251": {
+      "id": "401950251",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Estudiantes de La Plata",
+        "abreviatura": "EST",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/8.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Arsenal Sarandi",
+        "abreviatura": "ARS",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/2635.png",
+        "goles": "0"
+      }
+    },
+    "401950248": {
+      "id": "401950248",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Estudiantes de Río Cuarto",
+        "abreviatura": "AAE",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/19685.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Ferro Carril Oeste",
+        "abreviatura": "FCO",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/9743.png",
+        "goles": "0"
+      }
+    },
+    "401950249": {
+      "id": "401950249",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Gimnasia (Mendoza)",
+        "abreviatura": "GMZ",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/11972.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Midland",
+        "abreviatura": "MID",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10109.png",
+        "goles": "0"
+      }
+    },
+    "401950223": {
+      "id": "401950223",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Gimnasia La Plata",
+        "abreviatura": "GLP",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/9.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Excursionistas",
+        "abreviatura": "EXC",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10054.png",
+        "goles": "0"
+      }
+    },
+    "401950237": {
+      "id": "401950237",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Godoy Cruz Antonio Tomba",
+        "abreviatura": "GCM",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/6756.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Colegiales",
+        "abreviatura": "COL",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10149.png",
+        "goles": "0"
+      }
+    },
+    "401950231": {
+      "id": "401950231",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Huracán",
+        "abreviatura": "HUR",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Gimnasia Chivilcoy",
+        "abreviatura": "CHI",
+        "escudo": "",
+        "goles": "0"
+      }
+    },
+    "401950241": {
+      "id": "401950241",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Independiente",
+        "abreviatura": "IND",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/11.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Defensores de Belgrano (Villa Ramallo)",
+        "abreviatura": "DVR",
+        "escudo": "",
+        "goles": "0"
+      }
+    },
+    "401950257": {
+      "id": "401950257",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Independiente Rivadavia",
+        "abreviatura": "RIV",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/9744.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Tristán Suárez",
+        "abreviatura": "TRI",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10163.png",
+        "goles": "0"
+      }
+    },
+    "401950224": {
+      "id": "401950224",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Instituto (Córdoba)",
+        "abreviatura": "IACC",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/2975.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Deportivo Morón",
+        "abreviatura": "MOR",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10154.png",
+        "goles": "0"
+      }
+    },
+    "401950232": {
+      "id": "401950232",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Lanús",
+        "abreviatura": "LAN",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/12.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Olimpo",
+        "abreviatura": "OBB",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/2636.png",
+        "goles": "0"
+      }
+    },
+    "401950256": {
+      "id": "401950256",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Newell's Old Boys",
+        "abreviatura": "NOB",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/14.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Cañuelas",
+        "abreviatura": "CAN",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10046.png",
+        "goles": "0"
+      }
+    },
+    "401950246": {
+      "id": "401950246",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Platense",
+        "abreviatura": "PLA",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/7764.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Berazategui",
+        "abreviatura": "BER",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/17349.png",
+        "goles": "0"
+      }
+    },
+    "401950252": {
+      "id": "401950252",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Racing Club",
+        "abreviatura": "RAC",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/15.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Cipolletti",
+        "abreviatura": "CIP",
+        "escudo": "",
+        "goles": "0"
+      }
+    },
+    "401950253": {
+      "id": "401950253",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "River Plate",
+        "abreviatura": "RIV",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/16.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Sol de America",
+        "abreviatura": "Sol de Ameri",
+        "escudo": "",
+        "goles": "0"
+      }
+    },
+    "401950240": {
+      "id": "401950240",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Rosario Central",
+        "abreviatura": "ROS",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Douglas Haig",
+        "abreviatura": "CADH",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/11942.png",
+        "goles": "0"
+      }
+    },
+    "401950239": {
+      "id": "401950239",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "San Lorenzo",
+        "abreviatura": "SLO",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/18.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Kimberley de Mar del Plata",
+        "abreviatura": "KIM",
+        "escudo": "",
+        "goles": "0"
+      }
+    },
+    "401950219": {
+      "id": "401950219",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Sarmiento (Junín)",
+        "abreviatura": "SARM",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10158.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Deportivo Maipú",
+        "abreviatura": "CDM",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/11978.png",
+        "goles": "0"
+      }
+    },
+    "401950220": {
+      "id": "401950220",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Talleres (Córdoba)",
+        "abreviatura": "TALL",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/19.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Luján",
+        "abreviatura": "LUJ",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/6499.png",
+        "goles": "0"
+      }
+    },
+    "401950243": {
+      "id": "401950243",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Tigre",
+        "abreviatura": "TIG",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/7767.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Alvarado (Mar del Plata)",
+        "abreviatura": "ALV",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/19143.png",
+        "goles": "0"
+      }
+    },
+    "401950221": {
+      "id": "401950221",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Unión (Santa Fe)",
+        "abreviatura": "USF",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/20.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "Temperley",
+        "abreviatura": "TEMP",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/10162.png",
+        "goles": "0"
+      }
+    },
+    "401950236": {
+      "id": "401950236",
+      "fecha": "2027-01-20T20:00Z",
+      "fase": "apertura",
+      "competicion_nombre": "Copa Argentina",
+      "season_type": 14806,
+      "torneo": "round-of-64",
+      "estadio": "",
+      "estado": "STATUS_SCHEDULED",
+      "detalle_estado": "TBD",
+      "local": {
+        "nombre": "Vélez Sarsfield",
+        "abreviatura": "VEL",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/21.png",
+        "goles": "0"
+      },
+      "visitante": {
+        "nombre": "San Martín de Formosa",
+        "abreviatura": "SMF",
+        "escudo": "",
+        "goles": "0"
+      }
+    }
+  },
+  "ultima_actualizacion": "2027-01-01 00:47:05"
+}
