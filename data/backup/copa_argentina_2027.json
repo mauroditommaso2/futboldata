@@ -496,7 +496,7 @@
       "local": {
         "nombre": "Newell's Old Boys",
         "abreviatura": "NOB",
-        "escudo": "",
+        "escudo": "https://a.espncdn.com/i/teamlogos/soccer/500/14.png",
         "goles": "0"
       },
       "visitante": {
@@ -737,5 +737,5 @@
       }
     }
   },
-  "ultima_actualizacion": "2027-01-01 22:52:27"
+  "ultima_actualizacion": "2027-01-02 05:47:03"
 }
